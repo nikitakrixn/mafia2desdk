@@ -1,0 +1,68 @@
+# mafia2desdk
+
+A modern C++ SDK for **Mafia II: Definitive Edition** focused on native modding, runtime access, and engine research.
+
+## Overview
+
+`mafia2desdk` is a clean DE-only SDK intended to become a reusable foundation for:
+
+- native mods
+- runtime tools
+- gameplay experiments
+- larger projects built on top of Mafia II: Definitive Edition
+
+The public API is kept clean, while low-level bindings stay internal.
+
+## Author note (RU)
+
+Привет. Когда-то я уже делал свой мультиплеер для Mafia II: Definitive Edition, но в июне потерял IDA-базу и часть кода вместе с ней. Сейчас восстанавливаю всё заново и решил начать с SDK.
+
+Публикую проект в открытый доступ — возможно, эти наработки пригодятся не только мне, но и другим моддерам.
+
+## Current state
+
+Early foundation stage.
+
+Current focus:
+
+- SDK architecture
+- module/runtime initialization
+- memory helpers
+- local player access
+- entity database enumeration
+- factory type classification
+- typed wrappers for game objects
+
+## Repository layout
+
+```text
+include/m2de/   public SDK headers
+src/            implementation
+src/detail/     internal runtime/binding layer
+examples/       usage examples
+```
+
+## Current usage model
+
+For now, the SDK is designed primarily for **in-process usage** inside Mafia II: Definitive Edition.
+
+## Verifying in-game
+
+The SDK is internal: examples must run inside `Mafia II Definitive Edition.exe`.
+
+1. Build the DLL probe:
+   `cmake --build build --config Debug --target entity_probe`
+2. Launch the game and load a save (e.g. FreeRide).
+3. Inject `build/Debug/entity_probe.dll` into the game process
+   (Cheat Engine: Memory View -> Tools -> Inject DLL, or any x64 DLL injector).
+4. The probe waits until the entity database is populated, then writes
+   `%TEMP%\mafia2desdk_entity_probe.log` and emits the same text via `OutputDebugString`.
+5. Expected in FreeRide: `estimated entities` around 2400, `valid entities` close to it.
+
+The console examples (`entity_list`, `local_player_info`) will always report
+`attach failed` when run outside the game; they are meant to be embedded into
+an in-process tool or DLL.
+
+## License
+
+TBD

@@ -1,0 +1,17 @@
+/build/
+/out/
+/.vs/
+/.idea/
+/.cache/
+/bin/
+/obj/
+
+*.user
+*.VC.db
+*.VC.opendb
+*.sln.docstates
+
+CMakeUserPresets.json
+
+# Reference-only reverse-engineering archive; not part of the SDK.
+/from Rust/

@@ -1,0 +1,162 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+
+#include "detail/game/globals.hpp"
+#include "detail/memory/field.hpp"
+
+namespace m2de::detail::game
+{
+    // Layout from `C_EntityDatabase` / `WorldEntityManager` constructor
+    // `0x1403D1490` and `RegisterEntity` (`vtable[1]` = `0x1403D8E80`).
+    namespace entity_database_offsets
+    {
+        inline constexpr std::ptrdiff_t count          = 0x18; // u32 primary count
+        inline constexpr std::ptrdiff_t overflow_begin = 0x20; // vector<{entity*, u32}> begin
+        inline constexpr std::ptrdiff_t overflow_end   = 0x28; // vector<{entity*, u32}> end
+        inline constexpr std::ptrdiff_t entity_array   = 0x38; // C_Entity*[6000]
+    }
+
+    inline constexpr std::uint32_t primary_entity_capacity = 6000; // 0x1770
+    inline constexpr std::uint32_t overflow_entity_capacity = 3000;
+    inline constexpr std::uint32_t overflow_entry_size = 16;
+
+    // Read-only view over the entity database layout.
+    //
+    // The primary storage is a flat `C_Entity*[6000]` at `+0x38`, indexed by the
+    // hash-chain entry index. Empty slots are null; removal either nulls a slot
+    // or moves another pointer into it, so a null check is sufficient.
+    //
+    // When the primary table is full, extra entities live in a 16-byte-per-entry
+    // overflow vector (`+0x20` begin, `+0x28` end), capped at 3000 entries.
+    class EntityDatabaseView
+    {
+    public:
+        constexpr EntityDatabaseView() noexcept = default;
+
+        constexpr explicit EntityDatabaseView(std::uintptr_t address) noexcept
+            : address_(address)
+        {
+        }
+
+        constexpr std::uintptr_t address() const noexcept
+        {
+            return address_;
+        }
+
+        constexpr explicit operator bool() const noexcept
+        {
+            return address_ != 0;
+        }
+
+        std::uint32_t primary_count() const noexcept
+        {
+            if (address_ == 0)
+                return 0;
+
+            const auto count = memory::field<std::uint32_t>(
+                reinterpret_cast<const void*>(address_), entity_database_offsets::count);
+
+            return count > primary_entity_capacity ? primary_entity_capacity : count;
+        }
+
+        std::uint32_t overflow_count() const noexcept
+        {
+            if (address_ == 0)
+                return 0;
+
+            const auto begin = overflow_begin();
+            const auto end = overflow_end();
+
+            if (!memory::is_probably_valid_address(begin) || !memory::is_probably_valid_address(end) || end <= begin)
+                return 0;
+
+            const auto count = (end - begin) / overflow_entry_size;
+            if (count > overflow_entity_capacity)
+                return overflow_entity_capacity;
+
+            return static_cast<std::uint32_t>(count);
+        }
+
+        std::uint32_t estimated_count() const noexcept
+        {
+            return primary_count() + overflow_count();
+        }
+
+        std::uintptr_t primary_entity_at(std::uint32_t index) const noexcept
+        {
+            if (address_ == 0 || index >= primary_entity_capacity)
+                return 0;
+
+            return memory::field<std::uintptr_t>(
+                reinterpret_cast<const void*>(address_),
+                entity_database_offsets::entity_array + static_cast<std::ptrdiff_t>(index) * 8);
+        }
+
+        std::uintptr_t overflow_entity_at(std::uint32_t index) const noexcept
+        {
+            if (address_ == 0 || index >= overflow_entity_capacity)
+                return 0;
+
+            const auto begin = overflow_begin();
+            const auto end = overflow_end();
+
+            if (!memory::is_probably_valid_address(begin) || !memory::is_probably_valid_address(end) || end <= begin)
+                return 0;
+
+            if (index >= (end - begin) / overflow_entry_size)
+                return 0;
+
+            return memory::field<std::uintptr_t>(
+                reinterpret_cast<const void*>(begin),
+                static_cast<std::ptrdiff_t>(index) * overflow_entry_size);
+        }
+
+        template <typename Fn>
+        void for_each_entity(Fn&& fn) const
+        {
+            if (address_ == 0)
+                return;
+
+            for (std::uint32_t index = 0; index < primary_entity_capacity; ++index)
+            {
+                const auto entity = primary_entity_at(index);
+                if (entity != 0 && memory::is_probably_valid_address(entity))
+                    fn(entity);
+            }
+
+            const auto count = overflow_count();
+            for (std::uint32_t index = 0; index < count; ++index)
+            {
+                const auto entity = overflow_entity_at(index);
+                if (entity != 0 && memory::is_probably_valid_address(entity))
+                    fn(entity);
+            }
+        }
+
+    private:
+        std::uintptr_t overflow_begin() const noexcept
+        {
+            return memory::field<std::uintptr_t>(
+                reinterpret_cast<const void*>(address_), entity_database_offsets::overflow_begin);
+        }
+
+        std::uintptr_t overflow_end() const noexcept
+        {
+            return memory::field<std::uintptr_t>(
+                reinterpret_cast<const void*>(address_), entity_database_offsets::overflow_end);
+        }
+
+        std::uintptr_t address_ {};
+    };
+
+    inline EntityDatabaseView entity_database_view(std::uintptr_t module_base) noexcept
+    {
+        if (module_base == 0)
+            return {};
+
+        const auto* database = globals::entity_database.get(module_base);
+        return EntityDatabaseView(reinterpret_cast<std::uintptr_t>(database));
+    }
+}

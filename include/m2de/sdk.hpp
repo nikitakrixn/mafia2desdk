@@ -1,0 +1,21 @@
+#pragma once
+
+#include <cstdint>
+
+#include <m2de/core/result.hpp>
+#include <m2de/systems/entity_system.hpp>
+#include <m2de/systems/player_system.hpp>
+
+namespace m2de
+{
+    class Sdk
+    {
+    public:
+        Result attach();
+        bool attached() const noexcept;
+        std::uintptr_t base() const noexcept;
+
+        EntitySystem entities() const noexcept;
+        PlayerSystem players() const noexcept;
+    };
+}
