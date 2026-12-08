@@ -19,19 +19,22 @@ namespace m2de
             return 0;
 
         const void* self = reinterpret_cast<const void*>(address_);
-        const auto begin = detail::memory::field<std::uintptr_t>(
+        const auto begin = detail::memory::try_read_field<std::uintptr_t>(
             self, detail::game::offsets::actor_vehicle::seats_begin);
-        const auto end = detail::memory::field<std::uintptr_t>(
+        const auto end = detail::memory::try_read_field<std::uintptr_t>(
             self, detail::game::offsets::actor_vehicle::seats_end);
-        const auto capacity = detail::memory::field<std::uintptr_t>(
+        const auto capacity = detail::memory::try_read_field<std::uintptr_t>(
             self, detail::game::offsets::actor_vehicle::seats_capacity);
 
-        if (begin == 0 || end < begin || capacity < end)
+        if (!begin || !end || !capacity)
             return 0;
 
-        const auto bytes = end - begin;
+        if (*begin == 0 || *end < *begin || *capacity < *end)
+            return 0;
+
+        const auto bytes = *end - *begin;
         if ((bytes % sizeof(std::uintptr_t)) != 0
-            || ((capacity - begin) % sizeof(std::uintptr_t)) != 0)
+            || ((*capacity - *begin) % sizeof(std::uintptr_t)) != 0)
             return 0;
 
         return static_cast<std::size_t>(bytes / sizeof(std::uintptr_t));
@@ -44,15 +47,17 @@ namespace m2de
             return std::nullopt;
 
         const void* self = reinterpret_cast<const void*>(address_);
-        const auto begin = detail::memory::field<std::uintptr_t>(
+        const auto begin = detail::memory::try_read_field<std::uintptr_t>(
             self, detail::game::offsets::actor_vehicle::seats_begin);
-        const auto entry = begin + index * sizeof(std::uintptr_t);
-        const auto seat = detail::memory::field<std::uintptr_t>(
-            reinterpret_cast<const void*>(entry), 0);
-
-        if (seat == 0)
+        if (!begin)
             return std::nullopt;
 
-        return SeatRef(seat);
+        const auto entry = *begin + index * sizeof(std::uintptr_t);
+        const auto seat = detail::memory::try_read<std::uintptr_t>(entry);
+
+        if (!seat || !detail::memory::is_probably_valid_address(*seat))
+            return std::nullopt;
+
+        return SeatRef(*seat);
     }
 }

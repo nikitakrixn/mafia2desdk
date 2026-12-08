@@ -61,10 +61,13 @@ namespace m2de::detail::game
             if (address_ == 0)
                 return 0;
 
-            const auto count = memory::field<std::uint32_t>(
+            const auto count = memory::try_read_field<std::uint32_t>(
                 reinterpret_cast<const void*>(address_), entity_database_offsets::count);
 
-            return count > primary_entity_capacity ? primary_entity_capacity : count;
+            if (!count)
+                return 0;
+
+            return *count > primary_entity_capacity ? primary_entity_capacity : *count;
         }
 
         std::uint32_t overflow_count() const noexcept
@@ -94,9 +97,10 @@ namespace m2de::detail::game
             if (address_ == 0 || index >= primary_entity_capacity)
                 return 0;
 
-            return memory::field<std::uintptr_t>(
+            return memory::try_read_field<std::uintptr_t>(
                 reinterpret_cast<const void*>(address_),
-                entity_database_offsets::entity_array + static_cast<std::ptrdiff_t>(index) * 8);
+                entity_database_offsets::entity_array + static_cast<std::ptrdiff_t>(index) * 8)
+                .value_or(0);
         }
 
         std::uintptr_t overflow_entity_at(std::uint32_t index) const noexcept
@@ -112,9 +116,10 @@ namespace m2de::detail::game
             if (index >= (end - begin) / overflow_entry_size)
                 return 0;
 
-            return memory::field<std::uintptr_t>(
-                reinterpret_cast<const void*>(begin),
-                static_cast<std::ptrdiff_t>(index) * overflow_entry_size);
+            return memory::try_read<std::uintptr_t>(
+                begin,
+                static_cast<std::ptrdiff_t>(index) * overflow_entry_size)
+                .value_or(0);
         }
 
         template <typename Fn>
@@ -144,8 +149,16 @@ namespace m2de::detail::game
         // only its shape is validated here.
         bool overflow_range(std::uintptr_t& begin, std::uintptr_t& end) const noexcept
         {
-            begin = overflow_begin();
-            end = overflow_end();
+            const auto begin_value = memory::try_read_field<std::uintptr_t>(
+                reinterpret_cast<const void*>(address_), entity_database_offsets::overflow_begin);
+            const auto end_value = memory::try_read_field<std::uintptr_t>(
+                reinterpret_cast<const void*>(address_), entity_database_offsets::overflow_end);
+
+            if (!begin_value || !end_value)
+                return false;
+
+            begin = *begin_value;
+            end = *end_value;
 
             if (!memory::is_probably_valid_address(begin)
                 || !memory::is_probably_valid_address(end)
@@ -155,18 +168,6 @@ namespace m2de::detail::game
             }
 
             return (end - begin) % overflow_entry_size == 0;
-        }
-
-        std::uintptr_t overflow_begin() const noexcept
-        {
-            return memory::field<std::uintptr_t>(
-                reinterpret_cast<const void*>(address_), entity_database_offsets::overflow_begin);
-        }
-
-        std::uintptr_t overflow_end() const noexcept
-        {
-            return memory::field<std::uintptr_t>(
-                reinterpret_cast<const void*>(address_), entity_database_offsets::overflow_end);
         }
 
         std::uintptr_t address_ {};

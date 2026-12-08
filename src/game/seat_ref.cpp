@@ -10,9 +10,9 @@ namespace m2de
         if (!address_)
             return 0;
 
-        return detail::memory::field<std::uintptr_t>(
+        return detail::memory::try_read_field<std::uintptr_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::human);
+            detail::game::offsets::seat::human).value_or(0);
     }
 
     math::Vec3 SeatRef::position() const noexcept
@@ -20,9 +20,9 @@ namespace m2de
         if (!address_)
             return {};
 
-        return detail::memory::field<math::Vec3>(
+        return detail::memory::try_read_field<math::Vec3>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::position);
+            detail::game::offsets::seat::position).value_or(math::Vec3 {});
     }
 
     math::Vec3 SeatRef::dimensions() const noexcept
@@ -30,9 +30,9 @@ namespace m2de
         if (!address_)
             return {};
 
-        return detail::memory::field<math::Vec3>(
+        return detail::memory::try_read_field<math::Vec3>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::dimensions);
+            detail::game::offsets::seat::dimensions).value_or(math::Vec3 {});
     }
 
     std::uintptr_t SeatRef::frame_address() const noexcept
@@ -40,9 +40,14 @@ namespace m2de
         if (!address_)
             return 0;
 
-        return detail::memory::field<std::uintptr_t>(
+        const auto value = detail::memory::try_read_field<std::uintptr_t>(
             reinterpret_cast<const void*>(address_),
             detail::game::offsets::seat::frame);
+
+        if (!value || !detail::memory::is_probably_valid_address(*value))
+            return 0;
+
+        return *value;
     }
 
     std::uint32_t SeatRef::seat_type_raw() const noexcept
@@ -50,9 +55,9 @@ namespace m2de
         if (!address_)
             return 0;
 
-        return detail::memory::field<std::uint32_t>(
+        return detail::memory::try_read_field<std::uint32_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::seat_type);
+            detail::game::offsets::seat::seat_type).value_or(0);
     }
 
     std::uint32_t SeatRef::lookup_key_0() const noexcept
@@ -60,9 +65,9 @@ namespace m2de
         if (!address_)
             return 0;
 
-        return detail::memory::field<std::uint32_t>(
+        return detail::memory::try_read_field<std::uint32_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::lookup_key_0);
+            detail::game::offsets::seat::lookup_key_0).value_or(0);
     }
 
     std::uint32_t SeatRef::lookup_key_1() const noexcept
@@ -70,9 +75,9 @@ namespace m2de
         if (!address_)
             return 0;
 
-        return detail::memory::field<std::uint32_t>(
+        return detail::memory::try_read_field<std::uint32_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::lookup_key_1);
+            detail::game::offsets::seat::lookup_key_1).value_or(0);
     }
 
     std::uint32_t SeatRef::status_raw() const noexcept
@@ -80,8 +85,8 @@ namespace m2de
         if (!address_)
             return 0;
 
-        return detail::memory::field<std::uint32_t>(
+        return detail::memory::try_read_field<std::uint32_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::status);
+            detail::game::offsets::seat::status).value_or(0);
     }
 }

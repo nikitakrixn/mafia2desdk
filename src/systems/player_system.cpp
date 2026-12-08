@@ -17,13 +17,14 @@ namespace m2de
         if (!manager)
             return {};
 
-        const auto player_ptr = reinterpret_cast<std::uintptr_t>(
-            detail::memory::field<void*>(manager, detail::game::offsets::game_manager::active_player_slot_0));
+        const auto slot = detail::memory::try_read_field<std::uintptr_t>(
+            static_cast<const void*>(manager),
+            detail::game::offsets::game_manager::active_player_slot_0);
 
-        if (!detail::memory::is_probably_valid_address(player_ptr))
+        if (!slot || !detail::memory::is_probably_valid_address(*slot))
             return {};
 
-        PlayerRef player(player_ptr);
+        PlayerRef player(*slot);
 
         if (player.vtable() == 0)
             return {};

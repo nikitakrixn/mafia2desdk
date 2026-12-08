@@ -10,9 +10,13 @@ namespace m2de
         if (!address_)
             return 0;
 
-        const void* self = reinterpret_cast<const void*>(address_);
-        const auto value = detail::memory::field<std::uintptr_t>(self, detail::game::offsets::entity::owner);
+        const auto value = detail::memory::try_read_field<std::uintptr_t>(
+            reinterpret_cast<const void*>(address_),
+            detail::game::offsets::entity::owner);
 
-        return detail::memory::is_probably_valid_address(value) ? value : 0;
+        if (!value || !detail::memory::is_probably_valid_address(*value))
+            return 0;
+
+        return *value;
     }
 }

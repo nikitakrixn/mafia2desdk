@@ -13,8 +13,9 @@ namespace m2de
         if (!address_)
             return 0.0f;
 
-        const void* self = reinterpret_cast<const void*>(address_);
-        return detail::memory::field<float>(self, detail::game::offsets::human::current_health);
+        return detail::memory::try_read_field<float>(
+            reinterpret_cast<const void*>(address_),
+            detail::game::offsets::human::current_health).value_or(0.0f);
     }
 
     float PlayerRef::max_health() const noexcept
@@ -35,13 +36,18 @@ namespace m2de
                 const auto* data = detail::game::globals::player_data.get(ctx.module.base);
                 if (data)
                 {
-                    return detail::memory::field<float>(
-                        data, detail::game::offsets::player_data::max_health);
+                    if (const auto value = detail::memory::try_read_field<float>(
+                            static_cast<const void*>(data),
+                            detail::game::offsets::player_data::max_health))
+                    {
+                        return *value;
+                    }
                 }
             }
         }
 
-        return detail::memory::field<float>(self, detail::game::offsets::human::max_health);
+        return detail::memory::try_read_field<float>(
+            self, detail::game::offsets::human::max_health).value_or(0.0f);
     }
 
     bool PlayerRef::is_alive() const noexcept
@@ -49,7 +55,10 @@ namespace m2de
         if (!address_)
             return false;
 
-        const void* self = reinterpret_cast<const void*>(address_);
-        return detail::memory::field<std::uint8_t>(self, detail::game::offsets::human::is_dead) == 0;
+        const auto is_dead = detail::memory::try_read_field<std::uint8_t>(
+            reinterpret_cast<const void*>(address_),
+            detail::game::offsets::human::is_dead);
+
+        return is_dead && *is_dead == 0;
     }
 }

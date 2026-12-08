@@ -46,7 +46,7 @@ examples/       usage examples
 
 For now, the SDK is designed primarily for **in-process usage** inside Mafia II: Definitive Edition.
 
-All public getters are `noexcept`: an invalid or empty `*Ref` yields `0`, an empty ref, or `std::nullopt` instead of throwing. Only `Sdk::attach()` reports a failure message.
+All public getters are `noexcept`: an invalid or empty `*Ref` yields `0`, an empty ref, or `std::nullopt` instead of throwing. Field reads are guarded (SEH on MSVC), so a stale or unmapped pointer does not fault the game. Only `Sdk::attach()` reports a failure message.
 
 ## Verifying in-game
 

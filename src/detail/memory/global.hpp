@@ -2,6 +2,8 @@
 
 #include <cstdint>
 
+#include "detail/memory/field.hpp"
+
 namespace m2de::detail::memory
 {
     enum class Indirection
@@ -38,16 +40,33 @@ namespace m2de::detail::memory
             }
             else if constexpr (Mode == Indirection::Single)
             {
-                return *reinterpret_cast<T**>(address);
+                const auto slot = try_read<T*>(address);
+                if (!slot || !is_usable(*slot))
+                    return nullptr;
+
+                return *slot;
             }
             else
             {
-                auto** pp = *reinterpret_cast<T***>(address);
-                return pp ? *pp : nullptr;
+                const auto slot = try_read<T**>(address);
+                if (!slot || !is_usable(*slot))
+                    return nullptr;
+
+                const auto value = try_read<T*>(reinterpret_cast<std::uintptr_t>(*slot));
+                if (!value || !is_usable(*value))
+                    return nullptr;
+
+                return *value;
             }
         }
 
     private:
+        static bool is_usable(const T* pointer) noexcept
+        {
+            return pointer != nullptr
+                && is_probably_valid_address(reinterpret_cast<std::uintptr_t>(pointer));
+        }
+
         std::uintptr_t rva_ {};
     };
 }

@@ -20,8 +20,9 @@ namespace m2de
         if (!address_)
             return 0;
 
-        const void* self = reinterpret_cast<const void*>(address_);
-        return detail::memory::field<std::uintptr_t>(self, detail::game::offsets::entity::vtable);
+        return detail::memory::try_read_field<std::uintptr_t>(
+            reinterpret_cast<const void*>(address_),
+            detail::game::offsets::entity::vtable).value_or(0);
     }
 
     std::uint32_t EntityRef::table_id() const noexcept
@@ -29,8 +30,9 @@ namespace m2de
         if (!address_)
             return 0;
 
-        const void* self = reinterpret_cast<const void*>(address_);
-        return detail::memory::field<std::uint32_t>(self, detail::game::offsets::entity::table_id);
+        return detail::memory::try_read_field<std::uint32_t>(
+            reinterpret_cast<const void*>(address_),
+            detail::game::offsets::entity::table_id).value_or(0);
     }
 
     std::uint32_t EntityRef::instance_id() const noexcept
@@ -53,8 +55,9 @@ namespace m2de
         if (!address_)
             return 0;
 
-        const void* self = reinterpret_cast<const void*>(address_);
-        return detail::memory::field<std::uint32_t>(self, detail::game::offsets::entity::flags);
+        return detail::memory::try_read_field<std::uint32_t>(
+            reinterpret_cast<const void*>(address_),
+            detail::game::offsets::entity::flags).value_or(0);
     }
 
     bool EntityRef::is_active() const noexcept
@@ -67,8 +70,9 @@ namespace m2de
         if (!address_)
             return 0;
 
-        const void* self = reinterpret_cast<const void*>(address_);
-        return detail::memory::field<std::uint64_t>(self, detail::game::offsets::entity::name_hash);
+        return detail::memory::try_read_field<std::uint64_t>(
+            reinterpret_cast<const void*>(address_),
+            detail::game::offsets::entity::name_hash).value_or(0);
     }
 
     std::uintptr_t EntityRef::frame_node() const noexcept
@@ -76,10 +80,14 @@ namespace m2de
         if (!address_)
             return 0;
 
-        const void* self = reinterpret_cast<const void*>(address_);
-        const auto value = detail::memory::field<std::uintptr_t>(self, detail::game::offsets::entity::frame_node);
+        const auto value = detail::memory::try_read_field<std::uintptr_t>(
+            reinterpret_cast<const void*>(address_),
+            detail::game::offsets::entity::frame_node);
 
-        return detail::memory::is_probably_valid_address(value) ? value : 0;
+        if (!value || !detail::memory::is_probably_valid_address(*value))
+            return 0;
+
+        return *value;
     }
 
     std::optional<m2de::math::Vec3> EntityRef::position() const noexcept
@@ -90,11 +98,17 @@ namespace m2de
 
         const void* node = reinterpret_cast<const void*>(frame);
 
-        math::Vec3 value {
-            detail::memory::field<float>(node, detail::game::offsets::entity_frame::pos_x),
-            detail::memory::field<float>(node, detail::game::offsets::entity_frame::pos_y),
-            detail::memory::field<float>(node, detail::game::offsets::entity_frame::pos_z)
-        };
+        const auto x = detail::memory::try_read_field<float>(
+            node, detail::game::offsets::entity_frame::pos_x);
+        const auto y = detail::memory::try_read_field<float>(
+            node, detail::game::offsets::entity_frame::pos_y);
+        const auto z = detail::memory::try_read_field<float>(
+            node, detail::game::offsets::entity_frame::pos_z);
+
+        if (!x || !y || !z)
+            return std::nullopt;
+
+        const math::Vec3 value { *x, *y, *z };
 
         if (!value.is_finite())
             return std::nullopt;
