@@ -280,6 +280,62 @@ namespace
                             }
                             else
                                 out << " player_seat=not-matched";
+
+                            // Dump every seat so raw enum values can be sampled
+                            // across cars without requiring the player to sit in
+                            // each one. The vtable RVA identifies the concrete
+                            // record type (base seat vs car seat).
+                            out << " seat_dump=";
+                            for (std::size_t seat_index = 0;
+                                 seat_index < seat_count;
+                                 ++seat_index)
+                            {
+                                std::uintptr_t seat = 0;
+                                const auto seat_slot =
+                                    begin + seat_index * sizeof(std::uintptr_t);
+                                if (!read_current_process(seat_slot, seat) || seat == 0)
+                                {
+                                    out << '[' << seat_index << ":null]";
+                                    continue;
+                                }
+
+                                std::uintptr_t vtable = 0;
+                                std::uintptr_t human = 0;
+                                std::uint32_t seat_type = 0;
+                                std::uint32_t key_0 = 0;
+                                std::uint32_t key_1 = 0;
+                                std::uint32_t status = 0;
+                                if (!read_current_process(seat, vtable)
+                                    || !read_current_process(seat + seat_human_offset, human)
+                                    || !read_current_process(seat + seat_type_offset, seat_type)
+                                    || !read_current_process(seat + seat_lookup_key_0_offset, key_0)
+                                    || !read_current_process(seat + seat_lookup_key_1_offset, key_1)
+                                    || !read_current_process(seat + seat_status_offset, status))
+                                {
+                                    out << '[' << seat_index << ":unreadable]";
+                                    continue;
+                                }
+
+                                const auto base = sdk.base();
+                                const auto vtable_rva = (base != 0 && vtable >= base)
+                                    ? vtable - base
+                                    : 0;
+
+                                out << '[' << seat_index
+                                    << ":vt_rva=0x" << std::hex << std::uppercase << vtable_rva
+                                    << " type=0x" << seat_type
+                                    << " keys=(0x" << key_0 << ",0x" << key_1 << ')'
+                                    << " status=0x" << status;
+                                if (human != 0)
+                                {
+                                    std::uint32_t human_table_id = 0;
+                                    if (read_current_process(human + 0x24, human_table_id))
+                                        out << " human_table=0x" << human_table_id;
+                                    else
+                                        out << " human=0x" << human;
+                                }
+                                out << std::dec << ']';
+                            }
                             out << '\n';
                         }
                     }

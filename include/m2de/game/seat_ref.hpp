@@ -7,8 +7,11 @@
 
 namespace m2de
 {
-    // View of the known S_BaseSeat fields. Raw enum values are returned where
-    // the engine enum members have not yet been identified.
+    // View of the known S_BaseSeat fields. In cars the vector commonly points
+    // to an S_CarSeat record (0x88 bytes) whose S_BaseSeat base subobject
+    // begins at offset 0; these accessors only read those base fields. Raw
+    // enum values are returned where the engine enum members have not yet
+    // been identified.
     class SeatRef : public ObjectRef
     {
     public:
