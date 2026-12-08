@@ -1,16 +1,17 @@
 #pragma once
 
-#include <m2de/game/actor_ref.hpp>
+#include <m2de/game/human_ref.hpp>
 
 namespace m2de
 {
-    class PlayerRef : public ActorRef
+    // View of C_Player2 : public C_Human2 (sizeof == 0x528, FactoryType::Player 0x10).
+    class PlayerRef : public Human2Ref
     {
     public:
-        using ActorRef::ActorRef;
+        constexpr PlayerRef() noexcept = default;
+        using Human2Ref::Human2Ref;
+        explicit PlayerRef(EntityRef entity) noexcept;
 
-        float health() const noexcept;
-        float max_health() const noexcept;
-        bool is_alive() const noexcept;
+        static bool can_wrap(EntityRef entity) noexcept;
     };
 }

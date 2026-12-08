@@ -1,16 +1,18 @@
 #include <m2de/game/actor_vehicle_ref.hpp>
 
-#include "detail/game/offsets/actor_vehicle.hpp"
+#include "detail/game/bindings/actor_vehicle.hpp"
 #include "detail/memory/field.hpp"
 
 namespace m2de
 {
     ActorVehicleRef::ActorVehicleRef(EntityRef entity) noexcept
-        : VehicleRef(
-            entity.factory_type() == FactoryType::Car
-                ? entity.address()
-                : 0)
+        : ActorRef(can_wrap(entity) ? entity.address() : 0)
     {
+    }
+
+    bool ActorVehicleRef::can_wrap(EntityRef entity) noexcept
+    {
+        return entity.factory_type() == FactoryType::Car;
     }
 
     std::size_t ActorVehicleRef::seat_count() const noexcept
@@ -20,11 +22,11 @@ namespace m2de
 
         const void* self = reinterpret_cast<const void*>(address_);
         const auto begin = detail::memory::try_read_field<std::uintptr_t>(
-            self, detail::game::offsets::actor_vehicle::seats_begin);
+            self, detail::game::bindings::actor_vehicle::offsets::seats_begin);
         const auto end = detail::memory::try_read_field<std::uintptr_t>(
-            self, detail::game::offsets::actor_vehicle::seats_end);
+            self, detail::game::bindings::actor_vehicle::offsets::seats_end);
         const auto capacity = detail::memory::try_read_field<std::uintptr_t>(
-            self, detail::game::offsets::actor_vehicle::seats_capacity);
+            self, detail::game::bindings::actor_vehicle::offsets::seats_capacity);
 
         if (!begin || !end || !capacity)
             return 0;
@@ -48,7 +50,7 @@ namespace m2de
 
         const void* self = reinterpret_cast<const void*>(address_);
         const auto begin = detail::memory::try_read_field<std::uintptr_t>(
-            self, detail::game::offsets::actor_vehicle::seats_begin);
+            self, detail::game::bindings::actor_vehicle::offsets::seats_begin);
         if (!begin)
             return std::nullopt;
 
@@ -59,5 +61,14 @@ namespace m2de
             return std::nullopt;
 
         return SeatRef(*seat);
+    }
+
+    std::optional<CarSeatRef> ActorVehicleRef::car_seat_at(std::size_t index) const noexcept
+    {
+        const auto seat = seat_at(index);
+        if (!seat)
+            return std::nullopt;
+
+        return seat->as_car_seat();
     }
 }

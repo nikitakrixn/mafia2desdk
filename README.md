@@ -36,10 +36,29 @@ Current focus:
 ## Repository layout
 
 ```text
-include/m2de/   public SDK headers
-src/            implementation
-src/detail/     internal runtime/binding layer
-examples/       usage examples
+include/m2de/               public SDK headers
+src/                        implementation
+src/detail/game/bindings/   per-class offsets, vtable RVAs, slots, and function RVAs
+src/detail/memory/          guarded reads and typed RVA/vtable call resolvers
+src/detail/runtime/         module attach and build verification
+examples/                   usage examples and in-process probe
+```
+
+## Public class hierarchy
+
+Public wrappers mirror the confirmed engine inheritance tree and support checked downcasting via `entity.as<DerivedRef>()` and `seat.as_car_seat()`:
+
+```text
+ObjectRef
+ ├── SeatRef            (S_BaseSeat, 0x44)
+ │    └── CarSeatRef    (S_CarSeat, 0x88)
+ └── EntityRef          (C_Entity, 0x78)
+      └── EntityPosRef  (C_EntityPos, 0x80 — frame_node, position)
+           └── ActorRef (C_Actor, 0xA8 — owner)
+                ├── Human2Ref       (C_Human2, 0x318 — health, max_health, is_dead)
+                │    └── PlayerRef  (C_Player2, 0x528)
+                └── ActorVehicleRef (C_ActorVehicle, 0xE0 — seats)
+                     └── CarRef     (C_Car)
 ```
 
 ## Current usage model

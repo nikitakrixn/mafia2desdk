@@ -29,6 +29,13 @@ namespace m2de
             return valid();
         }
 
+        // Primary vtable pointer stored at offset 0, or 0 if unreadable.
+        std::uintptr_t vtable() const noexcept;
+
+        // Primary vtable RVA relative to the attached game module, or 0 if
+        // unreadable or outside the main module image.
+        std::uintptr_t vtable_rva() const noexcept;
+
     protected:
         std::uintptr_t address_ {};
     };

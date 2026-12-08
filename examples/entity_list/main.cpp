@@ -48,8 +48,11 @@ int main()
         if (const auto hash = entity.name_hash())
             std::cout << " name=0x" << std::hex << std::uppercase << hash << std::dec;
 
-        if (const auto pos = entity.position())
-            std::cout << " pos=(" << pos->x << ", " << pos->y << ", " << pos->z << ')';
+        if (const auto spatial = entity.as<m2de::EntityPosRef>())
+        {
+            if (const auto pos = spatial->position())
+                std::cout << " pos=(" << pos->x << ", " << pos->y << ", " << pos->z << ')';
+        }
 
         std::cout << '\n';
     }

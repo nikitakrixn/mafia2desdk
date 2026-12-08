@@ -3,7 +3,13 @@
 #include <cstdint>
 
 #include <m2de/core/result.hpp>
+#include <m2de/game/actor_ref.hpp>
 #include <m2de/game/actor_vehicle_ref.hpp>
+#include <m2de/game/car_ref.hpp>
+#include <m2de/game/entity_pos_ref.hpp>
+#include <m2de/game/entity_ref.hpp>
+#include <m2de/game/human_ref.hpp>
+#include <m2de/game/player_ref.hpp>
 #include <m2de/game/seat_ref.hpp>
 #include <m2de/systems/entity_system.hpp>
 #include <m2de/systems/player_system.hpp>

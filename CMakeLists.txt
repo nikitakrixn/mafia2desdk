@@ -13,11 +13,15 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(mafia2desdk STATIC
     src/sdk.cpp
     src/game/factory_type.cpp
+    src/game/object_ref.cpp
     src/game/entity_ref.cpp
+    src/game/entity_pos_ref.cpp
     src/game/actor_ref.cpp
-    src/game/actor_vehicle_ref.cpp
-    src/game/seat_ref.cpp
+    src/game/human_ref.cpp
     src/game/player_ref.cpp
+    src/game/actor_vehicle_ref.cpp
+    src/game/car_ref.cpp
+    src/game/seat_ref.cpp
     src/systems/player_system.cpp
     src/systems/entity_system.cpp
     src/detail/game/image.cpp

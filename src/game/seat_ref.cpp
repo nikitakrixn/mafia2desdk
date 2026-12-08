@@ -1,35 +1,21 @@
 #include <m2de/game/seat_ref.hpp>
 
-#include "detail/game/offsets/seat.hpp"
-#include "detail/game/vtables.hpp"
+#include "detail/game/bindings/seat.hpp"
 #include "detail/memory/field.hpp"
-#include "detail/runtime/context.hpp"
 
 namespace m2de
 {
-    std::uintptr_t SeatRef::vtable_rva() const noexcept
-    {
-        if (!address_)
-            return 0;
-
-        const auto& ctx = detail::runtime::context();
-        if (!ctx.attached || ctx.module.base == 0 || ctx.module.size == 0)
-            return 0;
-
-        const auto vtable = detail::memory::try_read<std::uintptr_t>(address_);
-        if (!vtable || *vtable < ctx.module.base)
-            return 0;
-
-        const auto rva = *vtable - ctx.module.base;
-        if (rva >= ctx.module.size)
-            return 0;
-
-        return rva;
-    }
-
     bool SeatRef::is_car_seat() const noexcept
     {
-        return vtable_rva() == detail::game::vtables::car_seat;
+        return vtable_rva() == detail::game::bindings::seat::car_seat::vtable_rva;
+    }
+
+    std::optional<CarSeatRef> SeatRef::as_car_seat() const noexcept
+    {
+        if (!is_car_seat())
+            return std::nullopt;
+
+        return CarSeatRef(address_);
     }
 
     std::uintptr_t SeatRef::human_address() const noexcept
@@ -39,7 +25,7 @@ namespace m2de
 
         return detail::memory::try_read_field<std::uintptr_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::human).value_or(0);
+            detail::game::bindings::seat::base_seat::offsets::human).value_or(0);
     }
 
     math::Vec3 SeatRef::position() const noexcept
@@ -49,7 +35,7 @@ namespace m2de
 
         return detail::memory::try_read_field<math::Vec3>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::position).value_or(math::Vec3 {});
+            detail::game::bindings::seat::base_seat::offsets::position).value_or(math::Vec3 {});
     }
 
     math::Vec3 SeatRef::dimensions() const noexcept
@@ -59,7 +45,7 @@ namespace m2de
 
         return detail::memory::try_read_field<math::Vec3>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::dimensions).value_or(math::Vec3 {});
+            detail::game::bindings::seat::base_seat::offsets::dimensions).value_or(math::Vec3 {});
     }
 
     std::uintptr_t SeatRef::frame_address() const noexcept
@@ -69,7 +55,7 @@ namespace m2de
 
         const auto value = detail::memory::try_read_field<std::uintptr_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::frame);
+            detail::game::bindings::seat::base_seat::offsets::frame);
 
         if (!value || !detail::memory::is_probably_valid_address(*value))
             return 0;
@@ -84,7 +70,7 @@ namespace m2de
 
         return detail::memory::try_read_field<std::uint32_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::seat_type).value_or(0);
+            detail::game::bindings::seat::base_seat::offsets::seat_type).value_or(0);
     }
 
     std::optional<SeatType> SeatRef::seat_type() const noexcept
@@ -94,7 +80,7 @@ namespace m2de
 
         const auto raw = detail::memory::try_read_field<std::uint32_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::seat_type);
+            detail::game::bindings::seat::base_seat::offsets::seat_type);
         if (!raw)
             return std::nullopt;
 
@@ -121,7 +107,7 @@ namespace m2de
 
         return detail::memory::try_read_field<std::uint32_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::lookup_key_0).value_or(0);
+            detail::game::bindings::seat::base_seat::offsets::lookup_key_0).value_or(0);
     }
 
     std::uint32_t SeatRef::lookup_key_1() const noexcept
@@ -131,7 +117,7 @@ namespace m2de
 
         return detail::memory::try_read_field<std::uint32_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::lookup_key_1).value_or(0);
+            detail::game::bindings::seat::base_seat::offsets::lookup_key_1).value_or(0);
     }
 
     std::uint32_t SeatRef::status_raw() const noexcept
@@ -141,7 +127,7 @@ namespace m2de
 
         return detail::memory::try_read_field<std::uint32_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::status).value_or(0);
+            detail::game::bindings::seat::base_seat::offsets::status).value_or(0);
     }
 
     std::optional<SeatStatus> SeatRef::status() const noexcept
@@ -151,7 +137,7 @@ namespace m2de
 
         const auto raw = detail::memory::try_read_field<std::uint32_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::status);
+            detail::game::bindings::seat::base_seat::offsets::status);
         if (!raw)
             return std::nullopt;
 
@@ -177,73 +163,78 @@ namespace m2de
         return human_address() != 0 && status() == SeatStatus::Occupied;
     }
 
-    std::optional<std::uint32_t> SeatRef::car_flags() const noexcept
+    CarSeatRef::CarSeatRef(SeatRef seat) noexcept
+        : SeatRef(seat.is_car_seat() ? seat.address() : 0)
     {
-        if (!is_car_seat())
-            return std::nullopt;
+    }
+
+    std::uint32_t CarSeatRef::flags() const noexcept
+    {
+        if (!address_)
+            return 0;
 
         return detail::memory::try_read_field<std::uint32_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::car_flags);
+            detail::game::bindings::seat::car_seat::offsets::flags).value_or(0);
     }
 
-    std::optional<std::int32_t> SeatRef::car_door_index() const noexcept
+    std::int32_t CarSeatRef::door_index() const noexcept
     {
-        if (!is_car_seat())
-            return std::nullopt;
+        if (!address_)
+            return -1;
 
         return detail::memory::try_read_field<std::int32_t>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::car_door_index);
+            detail::game::bindings::seat::car_seat::offsets::door_index).value_or(-1);
     }
 
-    std::optional<float> SeatRef::car_weight_mass() const noexcept
+    float CarSeatRef::weight_mass() const noexcept
     {
-        if (!is_car_seat())
-            return std::nullopt;
+        if (!address_)
+            return 0.0f;
 
         return detail::memory::try_read_field<float>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::car_weight_mass);
+            detail::game::bindings::seat::car_seat::offsets::weight_mass).value_or(0.0f);
     }
 
-    std::optional<math::Vec3> SeatRef::car_weight_position() const noexcept
+    math::Vec3 CarSeatRef::weight_position() const noexcept
     {
-        if (!is_car_seat())
-            return std::nullopt;
+        if (!address_)
+            return {};
 
         return detail::memory::try_read_field<math::Vec3>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::car_weight_pos);
+            detail::game::bindings::seat::car_seat::offsets::weight_pos).value_or(math::Vec3 {});
     }
 
-    std::optional<math::Vec3> SeatRef::car_target_aim_position() const noexcept
+    math::Vec3 CarSeatRef::target_aim_position() const noexcept
     {
-        if (!is_car_seat())
-            return std::nullopt;
+        if (!address_)
+            return {};
 
         return detail::memory::try_read_field<math::Vec3>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::car_target_aim_pos);
+            detail::game::bindings::seat::car_seat::offsets::target_aim_pos).value_or(math::Vec3 {});
     }
 
-    std::optional<math::Vec3> SeatRef::car_target_seat_position() const noexcept
+    math::Vec3 CarSeatRef::target_seat_position() const noexcept
     {
-        if (!is_car_seat())
-            return std::nullopt;
+        if (!address_)
+            return {};
 
         return detail::memory::try_read_field<math::Vec3>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::car_target_seat_pos);
+            detail::game::bindings::seat::car_seat::offsets::target_seat_pos).value_or(math::Vec3 {});
     }
 
-    std::optional<math::Vec3> SeatRef::car_lock_position() const noexcept
+    math::Vec3 CarSeatRef::lock_position() const noexcept
     {
-        if (!is_car_seat())
-            return std::nullopt;
+        if (!address_)
+            return {};
 
         return detail::memory::try_read_field<math::Vec3>(
             reinterpret_cast<const void*>(address_),
-            detail::game::offsets::seat::car_lock_pos);
+            detail::game::bindings::seat::car_seat::offsets::lock_pos).value_or(math::Vec3 {});
     }
 }

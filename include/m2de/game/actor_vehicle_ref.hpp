@@ -4,23 +4,29 @@
 #include <cstdint>
 #include <optional>
 
+#include <m2de/game/actor_ref.hpp>
 #include <m2de/game/seat_ref.hpp>
-#include <m2de/game/vehicle_ref.hpp>
 
 namespace m2de
 {
-    // C_ActorVehicle view. Currently constructed only for FactoryType::Car;
-    // other vehicle classes are not assumed to share this layout.
-    class ActorVehicleRef : public VehicleRef
+    // View of C_ActorVehicle : public C_Actor (base extent == 0xE0).
+    class ActorVehicleRef : public ActorRef
     {
     public:
         constexpr ActorVehicleRef() noexcept = default;
+        using ActorRef::ActorRef;
         explicit ActorVehicleRef(EntityRef entity) noexcept;
 
-        // Number of S_BaseSeat* entries in the actor-vehicle seat vector.
+        static bool can_wrap(EntityRef entity) noexcept;
+
+        // Number of S_BaseSeat* entries in the seat vector (`+0xB0/+0xB8/+0xC0`).
         std::size_t seat_count() const noexcept;
 
-        // S_BaseSeat view at the vector index, if the index is in range.
+        // Base seat view at the vector index, if in range.
         std::optional<SeatRef> seat_at(std::size_t index) const noexcept;
+
+        // Derived S_CarSeat view at the vector index, if in range and backed by
+        // M2DE_VT_S_CarSeat.
+        std::optional<CarSeatRef> car_seat_at(std::size_t index) const noexcept;
     };
 }
