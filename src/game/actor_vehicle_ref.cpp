@@ -1,7 +1,7 @@
 #include <m2de/game/actor_vehicle_ref.hpp>
 
 #include "detail/game/bindings/actor_vehicle.hpp"
-#include "detail/memory/field.hpp"
+#include "detail/memory/read.hpp"
 
 namespace m2de
 {

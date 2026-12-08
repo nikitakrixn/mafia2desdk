@@ -2,7 +2,7 @@
 
 #include "detail/game/bindings/actor.hpp"
 #include "detail/memory/call.hpp"
-#include "detail/memory/field.hpp"
+#include "detail/memory/read.hpp"
 #include "detail/runtime/context.hpp"
 
 namespace m2de

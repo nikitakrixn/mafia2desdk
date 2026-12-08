@@ -1,7 +1,7 @@
 #include <m2de/game/seat_ref.hpp>
 
 #include "detail/game/bindings/seat.hpp"
-#include "detail/memory/field.hpp"
+#include "detail/memory/read.hpp"
 
 namespace m2de
 {
@@ -158,9 +158,29 @@ namespace m2de
         }
     }
 
+    bool SeatRef::is_empty() const noexcept
+    {
+        return status() == SeatStatus::Empty;
+    }
+
+    bool SeatRef::is_reserved() const noexcept
+    {
+        return status() == SeatStatus::Reserved;
+    }
+
+    bool SeatRef::is_entering() const noexcept
+    {
+        return status() == SeatStatus::Entering;
+    }
+
     bool SeatRef::is_occupied() const noexcept
     {
         return human_address() != 0 && status() == SeatStatus::Occupied;
+    }
+
+    bool SeatRef::is_leaving() const noexcept
+    {
+        return status() == SeatStatus::Leaving;
     }
 
     CarSeatRef::CarSeatRef(SeatRef seat) noexcept
@@ -176,6 +196,34 @@ namespace m2de
         return detail::memory::try_read_field<std::uint32_t>(
             reinterpret_cast<const void*>(address_),
             detail::game::bindings::seat::car_seat::offsets::flags).value_or(0);
+    }
+
+    bool CarSeatRef::has_registered_weight() const noexcept
+    {
+        return (flags()
+                & detail::game::bindings::seat::car_seat::flag_bits::weight_registered)
+            != 0;
+    }
+
+    bool CarSeatRef::has_target_aim() const noexcept
+    {
+        return (flags()
+                & detail::game::bindings::seat::car_seat::flag_bits::has_target_aim)
+            != 0;
+    }
+
+    bool CarSeatRef::has_target_seat() const noexcept
+    {
+        return (flags()
+                & detail::game::bindings::seat::car_seat::flag_bits::has_target_seat)
+            != 0;
+    }
+
+    bool CarSeatRef::has_lock_point() const noexcept
+    {
+        return (flags()
+                & detail::game::bindings::seat::car_seat::flag_bits::has_lock_point)
+            != 0;
     }
 
     std::int32_t CarSeatRef::door_index() const noexcept

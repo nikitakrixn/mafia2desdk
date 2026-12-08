@@ -8,13 +8,10 @@
 
 #include <Windows.h>
 
+#include "detail/memory/address.hpp"
+
 namespace m2de::detail::memory
 {
-    inline bool is_probably_valid_address(std::uintptr_t address) noexcept
-    {
-        return address >= 0x10000ull && address <= 0x00007FFFFFFFFFFFull;
-    }
-
 #if defined(_MSC_VER)
     // Copies a value out of game memory and turns an access violation into
     // `false`. Deliberately free of objects with destructors: `__try` cannot be

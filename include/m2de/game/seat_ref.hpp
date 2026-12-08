@@ -60,7 +60,11 @@ namespace m2de
         // Raw and typed E_BaseSeatStatus value (`+0x40`).
         std::uint32_t status_raw() const noexcept;
         std::optional<SeatStatus> status() const noexcept;
+        bool is_empty() const noexcept;
+        bool is_reserved() const noexcept;
+        bool is_entering() const noexcept;
         bool is_occupied() const noexcept;
+        bool is_leaving() const noexcept;
     };
 
     // View of S_CarSeat : public S_BaseSeat (sizeof == 0x88, vtable RVA 0x18E8458).
@@ -71,9 +75,12 @@ namespace m2de
         using SeatRef::SeatRef;
         explicit CarSeatRef(SeatRef seat) noexcept;
 
-        // Bitfield at `+0x48` (0x01 frame flag, 0x02 driver seat, 0x04 negative X,
-        // 0x08 weight registered, 0x10 TARGET AIM, 0x20 TARGET SEAT, 0x40 LOCK).
+        // Bitfield at `+0x48` (see m2de::detail::game::bindings::seat::car_seat::flag_bits).
         std::uint32_t flags() const noexcept;
+        bool has_registered_weight() const noexcept;
+        bool has_target_aim() const noexcept;
+        bool has_target_seat() const noexcept;
+        bool has_lock_point() const noexcept;
 
         // Linked door index at `+0x4C`, or -1 when no door is associated.
         std::int32_t door_index() const noexcept;

@@ -3,7 +3,7 @@
 #include "detail/game/bindings/human.hpp"
 #include "detail/game/bindings/player.hpp"
 #include "detail/game/globals.hpp"
-#include "detail/memory/field.hpp"
+#include "detail/memory/read.hpp"
 #include "detail/runtime/context.hpp"
 
 namespace m2de

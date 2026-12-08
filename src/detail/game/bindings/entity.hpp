@@ -94,4 +94,17 @@ namespace m2de::detail::game::bindings::entity
         static constexpr std::uintptr_t update_idle_rc          = 0x0B4460; // M2DE_CEntity_UpdateIdleRC
         static constexpr std::uintptr_t update                  = 0x3BCE00; // M2DE_CEntity_Update
     };
+
+    // Sentinel table_id values observed in the entity database. A live entity
+    // has neither the invalid (0) nor the destroyed (0xFFFFFFFF) value.
+    struct table_id_sentinels
+    {
+        static constexpr std::uint32_t invalid   = 0;
+        static constexpr std::uint32_t destroyed = 0xFFFFFFFFu;
+
+        static bool is_live(std::uint32_t table_id) noexcept
+        {
+            return table_id != invalid && table_id != destroyed;
+        }
+    };
 }

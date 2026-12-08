@@ -1,8 +1,8 @@
 #include <m2de/systems/entity_system.hpp>
 
-#include "detail/game/entity_database.hpp"
-#include "detail/game/entity_validation.hpp"
-#include "detail/memory/field.hpp"
+#include "detail/game/bindings/entity.hpp"
+#include "detail/game/database/entity_database.hpp"
+#include "detail/memory/read.hpp"
 #include "detail/runtime/context.hpp"
 
 namespace m2de
@@ -18,7 +18,7 @@ namespace m2de
         if (!detail::memory::is_probably_valid_address(vt))
             return {};
 
-        if (!detail::game::entity_validation::is_live_table_id(entity.table_id()))
+        if (!detail::game::bindings::entity::table_id_sentinels::is_live(entity.table_id()))
             return {};
 
         return entity;

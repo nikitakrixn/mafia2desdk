@@ -59,6 +59,18 @@ namespace m2de::detail::game::bindings::seat
             static constexpr std::ptrdiff_t lock_pos        = 0x78;
         };
 
+        // Bitfield at offsets::flags, set by M2DE_CCar_InitSeats.
+        struct flag_bits
+        {
+            static constexpr std::uint32_t frame_flag        = 0x01;
+            static constexpr std::uint32_t driver_seat       = 0x02;
+            static constexpr std::uint32_t negative_x        = 0x04;
+            static constexpr std::uint32_t weight_registered = 0x08;
+            static constexpr std::uint32_t has_target_aim    = 0x10;
+            static constexpr std::uint32_t has_target_seat   = 0x20;
+            static constexpr std::uint32_t has_lock_point    = 0x40;
+        };
+
         struct vtable_slots : base_seat::vtable_slots
         {
         };

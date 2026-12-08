@@ -4,7 +4,7 @@
 #include <cstdint>
 
 #include "detail/game/globals.hpp"
-#include "detail/memory/field.hpp"
+#include "detail/memory/read.hpp"
 
 namespace m2de::detail::game
 {

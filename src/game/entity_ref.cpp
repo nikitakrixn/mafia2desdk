@@ -1,7 +1,7 @@
 #include <m2de/game/entity_ref.hpp>
 
 #include "detail/game/bindings/entity.hpp"
-#include "detail/memory/field.hpp"
+#include "detail/memory/read.hpp"
 
 namespace m2de
 {
