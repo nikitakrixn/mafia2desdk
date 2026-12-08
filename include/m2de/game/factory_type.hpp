@@ -23,8 +23,9 @@ namespace m2de
         EntityDummy = 0x04,
         Actor = 0x05,
 
-        // Humans.
-        HumanNpc = 0x0E,
+        // Humans. Factory `0x0E` is the concrete `C_Human2`; its constructor
+        // calls the `I_Human2` base constructor.
+        Human2 = 0x0E,
         Player = 0x10,
 
         // Transport.

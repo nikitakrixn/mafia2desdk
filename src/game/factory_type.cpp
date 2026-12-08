@@ -10,7 +10,7 @@ namespace m2de
         case 0x03: return FactoryType::EntityPos;
         case 0x04: return FactoryType::EntityDummy;
         case 0x05: return FactoryType::Actor;
-        case 0x0E: return FactoryType::HumanNpc;
+        case 0x0E: return FactoryType::Human2;
         case 0x10: return FactoryType::Player;
         case 0x12: return FactoryType::Car;
         case 0x14: return FactoryType::CrashObject;
@@ -74,7 +74,7 @@ namespace m2de
         case FactoryType::EntityPos:           return "EntityPos";
         case FactoryType::EntityDummy:         return "EntityDummy";
         case FactoryType::Actor:               return "Actor";
-        case FactoryType::HumanNpc:            return "HumanNPC";
+        case FactoryType::Human2:              return "Human2";
         case FactoryType::Player:              return "Player";
         case FactoryType::Car:                 return "Car";
         case FactoryType::CrashObject:         return "CrashObject";
