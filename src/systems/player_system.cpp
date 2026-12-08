@@ -26,7 +26,10 @@ namespace m2de
 
         PlayerRef player(*slot);
 
-        if (player.vtable() == 0)
+        // The active-player slot must point at a `C_Player2`, whose factory
+        // type is `0x10` (set by its constructor). Reject any other entity so a
+        // stale or repurposed slot cannot be mistaken for the player.
+        if (player.vtable() == 0 || player.factory_type() != FactoryType::Player)
             return {};
 
         return player;
