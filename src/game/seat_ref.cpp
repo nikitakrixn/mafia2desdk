@@ -60,6 +60,33 @@ namespace m2de
             detail::game::offsets::seat::seat_type).value_or(0);
     }
 
+    std::optional<SeatType> SeatRef::seat_type() const noexcept
+    {
+        if (!address_)
+            return std::nullopt;
+
+        const auto raw = detail::memory::try_read_field<std::uint32_t>(
+            reinterpret_cast<const void*>(address_),
+            detail::game::offsets::seat::seat_type);
+        if (!raw)
+            return std::nullopt;
+
+        switch (*raw)
+        {
+        case static_cast<std::uint32_t>(SeatType::Passenger):
+            return SeatType::Passenger;
+        case static_cast<std::uint32_t>(SeatType::Driver):
+            return SeatType::Driver;
+        default:
+            return std::nullopt;
+        }
+    }
+
+    bool SeatRef::is_driver_seat() const noexcept
+    {
+        return seat_type() == SeatType::Driver;
+    }
+
     std::uint32_t SeatRef::lookup_key_0() const noexcept
     {
         if (!address_)
@@ -88,5 +115,38 @@ namespace m2de
         return detail::memory::try_read_field<std::uint32_t>(
             reinterpret_cast<const void*>(address_),
             detail::game::offsets::seat::status).value_or(0);
+    }
+
+    std::optional<SeatStatus> SeatRef::status() const noexcept
+    {
+        if (!address_)
+            return std::nullopt;
+
+        const auto raw = detail::memory::try_read_field<std::uint32_t>(
+            reinterpret_cast<const void*>(address_),
+            detail::game::offsets::seat::status);
+        if (!raw)
+            return std::nullopt;
+
+        switch (*raw)
+        {
+        case static_cast<std::uint32_t>(SeatStatus::Empty):
+            return SeatStatus::Empty;
+        case static_cast<std::uint32_t>(SeatStatus::Reserved):
+            return SeatStatus::Reserved;
+        case static_cast<std::uint32_t>(SeatStatus::Entering):
+            return SeatStatus::Entering;
+        case static_cast<std::uint32_t>(SeatStatus::Occupied):
+            return SeatStatus::Occupied;
+        case static_cast<std::uint32_t>(SeatStatus::Leaving):
+            return SeatStatus::Leaving;
+        default:
+            return std::nullopt;
+        }
+    }
+
+    bool SeatRef::is_occupied() const noexcept
+    {
+        return human_address() != 0 && status() == SeatStatus::Occupied;
     }
 }
