@@ -14,7 +14,7 @@ namespace m2de
         EntityRef from_address(std::uintptr_t address) const noexcept;
         bool is_valid(EntityRef entity) const noexcept;
 
-        // Number of entities reported by the EntityDatabase
+        // Number of entities reported by the C_EntityList
         // (primary table + overflow vector), before per-entity validation.
         std::uint32_t estimated_count() const noexcept;
 

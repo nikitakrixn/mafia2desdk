@@ -21,7 +21,7 @@ namespace m2de
 
         std::uint32_t table_id() const noexcept;
 
-        // Upper 24 bits of `table_id` (the entity database hashes by `table_id >> 8`).
+        // Upper 24 bits of `table_id` (the entity list hashes by `table_id >> 8`).
         std::uint32_t instance_id() const noexcept;
 
         // Raw low byte of `table_id`.

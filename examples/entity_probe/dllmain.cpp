@@ -270,7 +270,7 @@ namespace
     {
         m2de::Sdk sdk;
 
-        // Wait until the game is attached and the entity database is populated.
+        // Wait until the game is attached and the entity list is populated.
         for (int attempt = 0; attempt < 240; ++attempt)
         {
             if (sdk.attach() && sdk.entities().estimated_count() > 0)

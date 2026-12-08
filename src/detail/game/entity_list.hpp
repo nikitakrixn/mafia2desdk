@@ -8,9 +8,9 @@
 
 namespace m2de::detail::game
 {
-    // Layout from `C_EntityDatabase` / `WorldEntityManager` constructor
-    // `0x1403D1490` and `RegisterEntity` (`vtable[1]` = `0x1403D8E80`).
-    namespace entity_database_offsets
+    // Layout from `C_EntityList` constructor `0x1403D1490` and `AddEntity`
+    // (`vtable[1]` = `0x1403D8E80`).
+    namespace entity_list_offsets
     {
         inline constexpr std::ptrdiff_t count          = 0x18; // u32 primary count
         inline constexpr std::ptrdiff_t overflow_begin = 0x20; // vector<{entity*, u32}> begin
@@ -18,7 +18,7 @@ namespace m2de::detail::game
         inline constexpr std::ptrdiff_t entity_array   = 0x38; // C_Entity*[6000]
     }
 
-    // `RegisterEntity` compares the primary count with `6000`, and the entity
+    // `AddEntity` compares the primary count with `6000`, and the entity
     // pointer array at `+0x38` spans exactly 6000 pointers (48000 bytes).
     inline constexpr std::uint32_t primary_entity_capacity = 6000; // 0x1770
 
@@ -28,7 +28,7 @@ namespace m2de::detail::game
     inline constexpr std::uint32_t overflow_sanity_limit = 1u << 20;
     inline constexpr std::uint32_t overflow_entry_size = 16;
 
-    // Read-only view over the entity database layout.
+    // Read-only view over the `C_EntityList` layout.
     //
     // The primary storage is a flat `C_Entity*[6000]` at `+0x38`, indexed by the
     // hash-chain entry index. Empty slots are null; removal either nulls a slot
@@ -36,12 +36,12 @@ namespace m2de::detail::game
     //
     // When the primary table is full, extra entities live in a 16-byte-per-entry
     // overflow vector (`+0x20` begin, `+0x28` end).
-    class EntityDatabaseView
+    class EntityListView
     {
     public:
-        constexpr EntityDatabaseView() noexcept = default;
+        constexpr EntityListView() noexcept = default;
 
-        constexpr explicit EntityDatabaseView(std::uintptr_t address) noexcept
+        constexpr explicit EntityListView(std::uintptr_t address) noexcept
             : address_(address)
         {
         }
@@ -62,7 +62,7 @@ namespace m2de::detail::game
                 return 0;
 
             const auto count = memory::try_read_field<std::uint32_t>(
-                reinterpret_cast<const void*>(address_), entity_database_offsets::count);
+                reinterpret_cast<const void*>(address_), entity_list_offsets::count);
 
             if (!count)
                 return 0;
@@ -99,7 +99,7 @@ namespace m2de::detail::game
 
             return memory::try_read_field<std::uintptr_t>(
                 reinterpret_cast<const void*>(address_),
-                entity_database_offsets::entity_array + static_cast<std::ptrdiff_t>(index) * 8)
+                entity_list_offsets::entity_array + static_cast<std::ptrdiff_t>(index) * 8)
                 .value_or(0);
         }
 
@@ -150,9 +150,9 @@ namespace m2de::detail::game
         bool overflow_range(std::uintptr_t& begin, std::uintptr_t& end) const noexcept
         {
             const auto begin_value = memory::try_read_field<std::uintptr_t>(
-                reinterpret_cast<const void*>(address_), entity_database_offsets::overflow_begin);
+                reinterpret_cast<const void*>(address_), entity_list_offsets::overflow_begin);
             const auto end_value = memory::try_read_field<std::uintptr_t>(
-                reinterpret_cast<const void*>(address_), entity_database_offsets::overflow_end);
+                reinterpret_cast<const void*>(address_), entity_list_offsets::overflow_end);
 
             if (!begin_value || !end_value)
                 return false;
@@ -173,12 +173,12 @@ namespace m2de::detail::game
         std::uintptr_t address_ {};
     };
 
-    inline EntityDatabaseView entity_database_view(std::uintptr_t module_base) noexcept
+    inline EntityListView entity_list_view(std::uintptr_t module_base) noexcept
     {
         if (module_base == 0)
             return {};
 
-        const auto* database = globals::entity_database.get(module_base);
-        return EntityDatabaseView(reinterpret_cast<std::uintptr_t>(database));
+        const auto* list = globals::entity_list.get(module_base);
+        return EntityListView(reinterpret_cast<std::uintptr_t>(list));
     }
 }

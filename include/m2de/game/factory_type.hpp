@@ -9,7 +9,7 @@ namespace m2de
     // (`table_id & 0xFF`). The remaining bits are the entity instance id.
     //
     // Derived from IDA constructor / SetTypeID cross-references and a
-    // runtime scan of the entity database (FreeRide, 2415 entities).
+    // runtime scan of the entity list (FreeRide, 2415 entities).
     //
     // The engine also uses a few unnamed intermediate types (0x13, 0x2D, 0x2E,
     // 0x31, 0x66, 0x6D). They are intentionally not listed here until their

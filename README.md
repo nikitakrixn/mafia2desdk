@@ -29,7 +29,7 @@ Current focus:
 - module/runtime initialization
 - memory helpers
 - local player access
-- entity database enumeration
+- entity list (`C_EntityList`) enumeration
 - factory type classification
 - typed wrappers for game objects
 
@@ -76,7 +76,7 @@ The SDK is internal: examples must run inside `Mafia II Definitive Edition.exe`.
 2. Launch the game and load a save (e.g. FreeRide).
 3. Inject `build/Debug/entity_probe.dll` into the game process
    (Cheat Engine: Memory View -> Tools -> Inject DLL, or any x64 DLL injector).
-4. The probe waits until the entity database is populated, then writes
+4. The probe waits until the entity list is populated, then writes
    `%TEMP%\mafia2desdk_entity_probe.log` and emits the same text via `OutputDebugString`.
 5. Expected in FreeRide: `estimated entities` around 2400, `valid entities` close to it.
 

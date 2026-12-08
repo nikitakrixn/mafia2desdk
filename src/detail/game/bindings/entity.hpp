@@ -95,7 +95,7 @@ namespace m2de::detail::game::bindings::entity
         static constexpr std::uintptr_t update                  = 0x3BCE00; // M2DE_CEntity_Update
     };
 
-    // Sentinel table_id values observed in the entity database. A live entity
+    // Sentinel table_id values observed in the entity list. A live entity
     // has neither the invalid (0) nor the destroyed (0xFFFFFFFF) value.
     struct table_id_sentinels
     {
