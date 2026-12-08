@@ -12,8 +12,26 @@ namespace m2de::detail::game::bindings::car
 
     struct offsets : actor_vehicle::offsets
     {
+        // C_Vehicle subobject written by M2DE_CCar_Construct (vtable
+        // M2DE_VT_CCar_Vehicle_PhThingDeform at this address).
         static constexpr std::ptrdiff_t vehicle_subobject = 0xE0;
+
+        // C_AIController* used by M2DE_CCar_SetSeatStatus.
+        static constexpr std::ptrdiff_t ai_controller = 0xF10;
+
+        // Door descriptor vector (begin/end/capacity), entries of 0x1C bytes.
+        static constexpr std::ptrdiff_t door_begin    = 0x1048;
+        static constexpr std::ptrdiff_t door_end      = 0x1050;
+        static constexpr std::ptrdiff_t door_capacity = 0x1058;
     };
+
+    // Door descriptor entries read by M2DE_CCar_GetCarDoorHandlePoint.
+    struct door_entry_offsets
+    {
+        static constexpr std::ptrdiff_t index = 0x18;
+    };
+
+    inline constexpr std::size_t door_entry_size = 0x1C;
 
     struct vtable_slots : actor_vehicle::vtable_slots
     {
