@@ -24,6 +24,44 @@ namespace
             && bytes_read == sizeof(T);
     }
 
+    const char* seat_type_name(std::optional<m2de::SeatType> type) noexcept
+    {
+        if (!type)
+            return "Unknown";
+
+        switch (*type)
+        {
+        case m2de::SeatType::Passenger:
+            return "Passenger";
+        case m2de::SeatType::Driver:
+            return "Driver";
+        }
+
+        return "Unknown";
+    }
+
+    const char* seat_status_name(std::optional<m2de::SeatStatus> status) noexcept
+    {
+        if (!status)
+            return "Unknown";
+
+        switch (*status)
+        {
+        case m2de::SeatStatus::Empty:
+            return "Empty";
+        case m2de::SeatStatus::Reserved:
+            return "Reserved";
+        case m2de::SeatStatus::Entering:
+            return "Entering";
+        case m2de::SeatStatus::Occupied:
+            return "Occupied";
+        case m2de::SeatStatus::Leaving:
+            return "Leaving";
+        }
+
+        return "Unknown";
+    }
+
     std::wstring probe_log_path()
     {
         wchar_t temp_path[MAX_PATH] {};
@@ -281,51 +319,45 @@ namespace
                             else
                                 out << " player_seat=not-matched";
 
-                            // Dump every seat so raw enum values can be sampled
-                            // across cars without requiring the player to sit in
-                            // each one. The vtable RVA identifies the concrete
-                            // record type (base seat vs car seat).
-                            out << " seat_dump=";
+                            // Exercise the public ActorVehicleRef / SeatRef
+                            // wrappers across every seat of the car.
+                            const m2de::ActorVehicleRef vehicle(entity);
+                            const auto sdk_seat_count = vehicle.seat_count();
+                            out << " sdk_seats=" << sdk_seat_count << " seat_dump=";
                             for (std::size_t seat_index = 0;
-                                 seat_index < seat_count;
+                                 seat_index < sdk_seat_count;
                                  ++seat_index)
                             {
-                                std::uintptr_t seat = 0;
-                                const auto seat_slot =
-                                    begin + seat_index * sizeof(std::uintptr_t);
-                                if (!read_current_process(seat_slot, seat) || seat == 0)
+                                const auto seat = vehicle.seat_at(seat_index);
+                                if (!seat)
                                 {
                                     out << '[' << seat_index << ":null]";
                                     continue;
                                 }
 
-                                std::uintptr_t vtable = 0;
-                                std::uintptr_t human = 0;
-                                std::uint32_t seat_type = 0;
-                                std::uint32_t key_0 = 0;
-                                std::uint32_t key_1 = 0;
-                                std::uint32_t status = 0;
-                                if (!read_current_process(seat, vtable)
-                                    || !read_current_process(seat + seat_human_offset, human)
-                                    || !read_current_process(seat + seat_type_offset, seat_type)
-                                    || !read_current_process(seat + seat_lookup_key_0_offset, key_0)
-                                    || !read_current_process(seat + seat_lookup_key_1_offset, key_1)
-                                    || !read_current_process(seat + seat_status_offset, status))
-                                {
-                                    out << '[' << seat_index << ":unreadable]";
-                                    continue;
-                                }
-
-                                const auto base = sdk.base();
-                                const auto vtable_rva = (base != 0 && vtable >= base)
-                                    ? vtable - base
-                                    : 0;
+                                const auto vtable_rva = seat->vtable_rva();
+                                const auto human = seat->human_address();
+                                const auto seat_type = seat->seat_type_raw();
+                                const auto key_0 = seat->lookup_key_0();
+                                const auto key_1 = seat->lookup_key_1();
+                                const auto status = seat->status_raw();
 
                                 out << '[' << seat_index
                                     << ":vt_rva=0x" << std::hex << std::uppercase << vtable_rva
-                                    << " type=0x" << seat_type
+                                    << " car_seat=" << std::dec << (seat->is_car_seat() ? 1 : 0)
+                                    << " type=" << seat_type_name(seat->seat_type())
+                                    << "(0x" << std::hex << std::uppercase << seat_type << ')'
                                     << " keys=(0x" << key_0 << ",0x" << key_1 << ')'
-                                    << " status=0x" << status;
+                                    << " status=" << seat_status_name(seat->status())
+                                    << "(0x" << status << ')';
+
+                                if (const auto car_flags = seat->car_flags())
+                                    out << " flags=0x" << *car_flags;
+                                if (const auto door = seat->car_door_index())
+                                    out << std::dec << " door=" << *door << std::hex << std::uppercase;
+                                if (const auto mass = seat->car_weight_mass())
+                                    out << std::dec << " mass=" << *mass << std::hex << std::uppercase;
+
                                 if (human != 0)
                                 {
                                     std::uint32_t human_table_id = 0;

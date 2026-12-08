@@ -31,13 +31,21 @@ namespace m2de
         Leaving = 4,
     };
 
-    // View of the confirmed S_BaseSeat fields. In cars the vector points to an
-    // S_CarSeat record (0x88 bytes) whose S_BaseSeat base subobject begins at
-    // offset 0; these accessors read those base fields.
+    // View of the confirmed S_BaseSeat fields, plus the confirmed S_CarSeat
+    // tail when the seat's primary vtable matches M2DE_VT_S_CarSeat
+    // (RVA 0x18E8458).
     class SeatRef : public ObjectRef
     {
     public:
         using ObjectRef::ObjectRef;
+
+        // Primary vtable RVA relative to the attached game module, or 0 if
+        // unreadable or outside the main module image.
+        std::uintptr_t vtable_rva() const noexcept;
+
+        // True when the seat record's vtable RVA is M2DE_VT_S_CarSeat
+        // (0x18E8458, sizeof 0x88).
+        bool is_car_seat() const noexcept;
 
         // Raw I_Human2 pointer stored in the seat record; 0 means no occupant.
         std::uintptr_t human_address() const noexcept;
@@ -59,5 +67,15 @@ namespace m2de
         std::uint32_t status_raw() const noexcept;
         std::optional<SeatStatus> status() const noexcept;
         bool is_occupied() const noexcept;
+
+        // S_CarSeat tail accessors (+0x48..+0x84). Return std::nullopt unless
+        // is_car_seat() is true.
+        std::optional<std::uint32_t> car_flags() const noexcept;
+        std::optional<std::int32_t> car_door_index() const noexcept;
+        std::optional<float> car_weight_mass() const noexcept;
+        std::optional<math::Vec3> car_weight_position() const noexcept;
+        std::optional<math::Vec3> car_target_aim_position() const noexcept;
+        std::optional<math::Vec3> car_target_seat_position() const noexcept;
+        std::optional<math::Vec3> car_lock_position() const noexcept;
     };
 }
