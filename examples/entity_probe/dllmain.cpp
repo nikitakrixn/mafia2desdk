@@ -3,12 +3,27 @@
 #include <m2de/sdk.hpp>
 
 #include <cstddef>
+#include <cstdint>
 #include <fstream>
 #include <sstream>
 #include <string>
 
 namespace
 {
+    template <typename T>
+    bool read_current_process(std::uintptr_t address, T& value) noexcept
+    {
+        SIZE_T bytes_read = 0;
+        return ::ReadProcessMemory(
+                   ::GetCurrentProcess(),
+                   reinterpret_cast<const void*>(address),
+                   &value,
+                   sizeof(T),
+                   &bytes_read)
+                != FALSE
+            && bytes_read == sizeof(T);
+    }
+
     std::wstring probe_log_path()
     {
         wchar_t temp_path[MAX_PATH] {};
@@ -38,6 +53,37 @@ namespace
 
             const auto snapshot = entities.snapshot();
             out << "valid entities: " << snapshot.size() << '\n';
+
+            std::uintptr_t local_player_address = 0;
+            std::uint32_t local_player_table_id = 0;
+            for (const auto& entity : snapshot)
+            {
+                std::uint32_t table_id = 0;
+                std::uint32_t flags = 0;
+                if (!read_current_process(entity.address() + 0x24, table_id)
+                    || (table_id & 0xFF) != static_cast<std::uint8_t>(m2de::FactoryType::Player)
+                    || !read_current_process(entity.address() + 0x28, flags)
+                    || (flags & m2de::EntityRef::flag_active) == 0)
+                {
+                    continue;
+                }
+
+                local_player_address = entity.address();
+                local_player_table_id = table_id;
+                break;
+            }
+
+            if (local_player_address != 0)
+            {
+                out << "local player: 0x" << std::hex << std::uppercase
+                    << local_player_address
+                    << " table_id=0x" << local_player_table_id
+                    << std::dec << '\n';
+            }
+            else
+            {
+                out << "local player: unavailable\n";
+            }
 
             constexpr std::size_t max_print = 50;
             for (std::size_t i = 0; i < snapshot.size() && i < max_print; ++i)
@@ -70,6 +116,181 @@ namespace
 
                 out << '\n';
             }
+
+            out << "vehicle/player candidates:\n";
+            std::size_t candidate_count = 0;
+            for (const auto& entity : snapshot)
+            {
+                std::uint32_t table_id = 0;
+                std::uint32_t flags = 0;
+                if (!read_current_process(entity.address() + 0x24, table_id)
+                    || !read_current_process(entity.address() + 0x28, flags))
+                {
+                    continue;
+                }
+
+                const auto type_byte = static_cast<std::uint8_t>(table_id & 0xFF);
+                const auto type = m2de::factory_type_from_byte(type_byte);
+                const bool active = (flags & m2de::EntityRef::flag_active) != 0;
+
+                if (!type)
+                    continue;
+
+                const bool candidate =
+                    *type == m2de::FactoryType::Car
+                    || *type == m2de::FactoryType::TrafficCar
+                    || *type == m2de::FactoryType::CarVehicle
+                    || *type == m2de::FactoryType::TranslocatedCar
+                    || *type == m2de::FactoryType::TrafficTrain
+                    || *type == m2de::FactoryType::Train
+                    || *type == m2de::FactoryType::Boat
+                    || *type == m2de::FactoryType::Player;
+
+                if (!candidate)
+                    continue;
+
+                ++candidate_count;
+                out << "0x" << std::hex << std::uppercase << entity.address()
+                    << " table_id=0x" << table_id << std::dec
+                    << " type=" << m2de::factory_type_name(*type)
+                    << " active=" << (active ? 1 : 0);
+
+                if (*type == m2de::FactoryType::Car && active)
+                {
+                    // DE C_ActorVehicle seat vector: begin/end/capacity at
+                    // +0xB0/+0xB8/+0xC0. Read via RPM so stale or invalid
+                    // pointers are reported rather than faulting the game.
+                    constexpr std::uintptr_t seats_begin_offset = 0xB0;
+                    constexpr std::uintptr_t seats_end_offset = 0xB8;
+                    constexpr std::uintptr_t seats_capacity_offset = 0xC0;
+                    constexpr std::uintptr_t seat_human_offset = 0x08;
+                    constexpr std::uintptr_t seat_type_offset = 0x30;
+                    constexpr std::uintptr_t seat_lookup_key_0_offset = 0x34;
+                    constexpr std::uintptr_t seat_lookup_key_1_offset = 0x38;
+                    constexpr std::uintptr_t seat_status_offset = 0x40;
+                    constexpr std::uintptr_t max_seats_to_scan = 32;
+
+                    std::uintptr_t begin = 0;
+                    std::uintptr_t end = 0;
+                    std::uintptr_t capacity = 0;
+                    const auto self = entity.address();
+                    const bool header_read =
+                        read_current_process(self + seats_begin_offset, begin)
+                        && read_current_process(self + seats_end_offset, end)
+                        && read_current_process(self + seats_capacity_offset, capacity);
+
+                    if (header_read && begin == 0 && end == 0 && capacity == 0)
+                    {
+                        out << " seats=0 player_seat=not-matched\n";
+                    }
+                    else if (!header_read
+                        || begin == 0
+                        || end < begin
+                        || capacity < end
+                        || ((end - begin) % sizeof(std::uintptr_t)) != 0
+                        || ((capacity - begin) % sizeof(std::uintptr_t)) != 0)
+                    {
+                        out << " seat_scan=invalid-vector\n";
+                    }
+                    else
+                    {
+                        const auto seat_count = (end - begin) / sizeof(std::uintptr_t);
+                        if (seat_count > max_seats_to_scan)
+                        {
+                            out << " seat_scan=too-many(" << seat_count << ")\n";
+                        }
+                        else
+                        {
+                            bool player_seat_found = false;
+                            std::size_t player_seat_index = 0;
+                            std::uintptr_t player_seat_address = 0;
+                            std::uintptr_t matched_human_address = 0;
+                            bool matched_by_table_id = false;
+
+                            for (std::size_t seat_index = 0;
+                                 seat_index < seat_count;
+                                 ++seat_index)
+                            {
+                                std::uintptr_t seat = 0;
+                                const auto seat_slot =
+                                    begin + seat_index * sizeof(std::uintptr_t);
+                                if (!read_current_process(seat_slot, seat) || seat == 0)
+                                    continue;
+
+                                std::uintptr_t human = 0;
+                                if (!read_current_process(seat + seat_human_offset, human)
+                                    || human == 0)
+                                {
+                                    continue;
+                                }
+
+                                bool matches_player = human == local_player_address;
+                                if (!matches_player && local_player_address != 0)
+                                {
+                                    std::uint32_t human_table_id = 0;
+                                    if (read_current_process(
+                                            human + 0x24, human_table_id)
+                                        && human_table_id == local_player_table_id)
+                                    {
+                                        matches_player = true;
+                                    }
+                                }
+
+                                if (matches_player)
+                                {
+                                    player_seat_found = true;
+                                    player_seat_index = seat_index;
+                                    player_seat_address = seat;
+                                    matched_human_address = human;
+                                    matched_by_table_id = human != local_player_address;
+                                    break;
+                                }
+                            }
+
+                            out << " seats=" << seat_count;
+                            if (player_seat_found)
+                            {
+                                out << " player_seat=" << player_seat_index
+                                    << " match="
+                                    << (matched_by_table_id ? "table_id" : "address");
+
+                                std::uint32_t seat_type = 0;
+                                std::uint32_t key_0 = 0;
+                                std::uint32_t key_1 = 0;
+                                std::uint32_t status = 0;
+                                if (read_current_process(
+                                        player_seat_address + seat_type_offset, seat_type)
+                                    && read_current_process(
+                                        player_seat_address + seat_lookup_key_0_offset, key_0)
+                                    && read_current_process(
+                                        player_seat_address + seat_lookup_key_1_offset, key_1)
+                                    && read_current_process(
+                                        player_seat_address + seat_status_offset, status))
+                                {
+                                    out << " seat_human=0x" << std::hex << std::uppercase
+                                        << matched_human_address
+                                        << " raw_seat_type=0x" << seat_type
+                                        << " lookup_keys=(0x" << key_0 << ",0x" << key_1
+                                        << ") status=0x" << status << std::dec;
+                                }
+                                else
+                                {
+                                    out << " seat_fields=unreadable";
+                                }
+                            }
+                            else
+                                out << " player_seat=not-matched";
+                            out << '\n';
+                        }
+                    }
+                }
+                else
+                {
+                    out << '\n';
+                }
+            }
+
+            out << "vehicle/player candidate count: " << candidate_count << '\n';
         }
 
         const auto text = out.str();

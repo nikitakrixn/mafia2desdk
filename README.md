@@ -46,6 +46,8 @@ examples/       usage examples
 
 For now, the SDK is designed primarily for **in-process usage** inside Mafia II: Definitive Edition.
 
+All public getters are `noexcept`: an invalid or empty `*Ref` yields `0`, an empty ref, or `std::nullopt` instead of throwing. Only `Sdk::attach()` reports a failure message.
+
 ## Verifying in-game
 
 The SDK is internal: examples must run inside `Mafia II Definitive Edition.exe`.

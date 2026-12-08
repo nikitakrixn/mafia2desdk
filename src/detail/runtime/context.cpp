@@ -1,6 +1,27 @@
 #include "detail/runtime/context.hpp"
 
+#include <cstdio>
+#include <string>
+
 #include "detail/game/globals.hpp"
+#include "detail/game/image.hpp"
+
+namespace
+{
+    std::string describe_image_mismatch(const m2de::detail::runtime::module::Info& info)
+    {
+        char buffer[160] {};
+        std::snprintf(
+            buffer,
+            sizeof(buffer),
+            "main module is not the supported Mafia II: Definitive Edition build "
+            "(image size 0x%zX, expected 0x%zX)",
+            info.size,
+            m2de::detail::game::image::supported_size);
+
+        return buffer;
+    }
+}
 
 namespace m2de::detail::runtime
 {
@@ -18,13 +39,10 @@ namespace m2de::detail::runtime
 
         auto info = module::query_main_module();
         if (!info)
-            return Result::failure("failed to query main module");
+            return Result::failure("failed to query the main module");
 
-        if (!module::looks_like_game_module(*info))
-            return Result::failure("current process does not look like Mafia II: Definitive Edition");
-
-        if (info->size < game::globals::minimum_required_image_size)
-            return Result::failure("main module image is smaller than expected for Mafia II: DE");
+        if (!module::is_supported_game_image(*info))
+            return Result::failure(describe_image_mismatch(*info));
 
         ctx.attached = true;
         ctx.module = std::move(*info);

@@ -12,9 +12,13 @@ namespace m2de::detail::runtime::module
         std::uintptr_t base {};
         std::size_t size {};
         std::wstring path;
-        std::wstring file_name;
     };
 
     std::optional<Info> query_main_module() noexcept;
-    bool looks_like_game_module(const Info& info) noexcept;
+
+    // The SDK offsets are only valid for the DE image they were taken from.
+    // The check is content based: `SizeOfImage` and the exact instruction bytes
+    // at known RVAs must match the DE database. Names are not used, so a
+    // renamed executable is still accepted and any other image is rejected.
+    bool is_supported_game_image(const Info& info) noexcept;
 }

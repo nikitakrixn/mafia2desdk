@@ -15,9 +15,12 @@ add_library(mafia2desdk STATIC
     src/game/factory_type.cpp
     src/game/entity_ref.cpp
     src/game/actor_ref.cpp
+    src/game/actor_vehicle_ref.cpp
+    src/game/seat_ref.cpp
     src/game/player_ref.cpp
     src/systems/player_system.cpp
     src/systems/entity_system.cpp
+    src/detail/game/image.cpp
     src/detail/runtime/context.cpp
     src/detail/runtime/module.cpp
 )

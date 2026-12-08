@@ -18,8 +18,14 @@ namespace m2de::detail::game
         inline constexpr std::ptrdiff_t entity_array   = 0x38; // C_Entity*[6000]
     }
 
+    // `RegisterEntity` compares the primary count with `6000`, and the entity
+    // pointer array at `+0x38` spans exactly 6000 pointers (48000 bytes).
     inline constexpr std::uint32_t primary_entity_capacity = 6000; // 0x1770
-    inline constexpr std::uint32_t overflow_entity_capacity = 3000;
+
+    // Overflow is a normal growing vector of 16-byte entries; the insertion
+    // site imposes no fixed cap. This bound only keeps a corrupt begin/end
+    // pair from producing a huge loop; it is not an engine limit.
+    inline constexpr std::uint32_t overflow_sanity_limit = 1u << 20;
     inline constexpr std::uint32_t overflow_entry_size = 16;
 
     // Read-only view over the entity database layout.
@@ -29,7 +35,7 @@ namespace m2de::detail::game
     // or moves another pointer into it, so a null check is sufficient.
     //
     // When the primary table is full, extra entities live in a 16-byte-per-entry
-    // overflow vector (`+0x20` begin, `+0x28` end), capped at 3000 entries.
+    // overflow vector (`+0x20` begin, `+0x28` end).
     class EntityDatabaseView
     {
     public:
@@ -66,15 +72,14 @@ namespace m2de::detail::game
             if (address_ == 0)
                 return 0;
 
-            const auto begin = overflow_begin();
-            const auto end = overflow_end();
-
-            if (!memory::is_probably_valid_address(begin) || !memory::is_probably_valid_address(end) || end <= begin)
+            std::uintptr_t begin = 0;
+            std::uintptr_t end = 0;
+            if (!overflow_range(begin, end))
                 return 0;
 
             const auto count = (end - begin) / overflow_entry_size;
-            if (count > overflow_entity_capacity)
-                return overflow_entity_capacity;
+            if (count > overflow_sanity_limit)
+                return overflow_sanity_limit;
 
             return static_cast<std::uint32_t>(count);
         }
@@ -96,13 +101,12 @@ namespace m2de::detail::game
 
         std::uintptr_t overflow_entity_at(std::uint32_t index) const noexcept
         {
-            if (address_ == 0 || index >= overflow_entity_capacity)
+            if (address_ == 0)
                 return 0;
 
-            const auto begin = overflow_begin();
-            const auto end = overflow_end();
-
-            if (!memory::is_probably_valid_address(begin) || !memory::is_probably_valid_address(end) || end <= begin)
+            std::uintptr_t begin = 0;
+            std::uintptr_t end = 0;
+            if (!overflow_range(begin, end))
                 return 0;
 
             if (index >= (end - begin) / overflow_entry_size)
@@ -136,6 +140,23 @@ namespace m2de::detail::game
         }
 
     private:
+        // Overflow entries are 16 bytes and the vector grows dynamically, so
+        // only its shape is validated here.
+        bool overflow_range(std::uintptr_t& begin, std::uintptr_t& end) const noexcept
+        {
+            begin = overflow_begin();
+            end = overflow_end();
+
+            if (!memory::is_probably_valid_address(begin)
+                || !memory::is_probably_valid_address(end)
+                || end <= begin)
+            {
+                return false;
+            }
+
+            return (end - begin) % overflow_entry_size == 0;
+        }
+
         std::uintptr_t overflow_begin() const noexcept
         {
             return memory::field<std::uintptr_t>(

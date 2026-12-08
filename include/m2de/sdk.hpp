@@ -3,6 +3,8 @@
 #include <cstdint>
 
 #include <m2de/core/result.hpp>
+#include <m2de/game/actor_vehicle_ref.hpp>
+#include <m2de/game/seat_ref.hpp>
 #include <m2de/systems/entity_system.hpp>
 #include <m2de/systems/player_system.hpp>
 

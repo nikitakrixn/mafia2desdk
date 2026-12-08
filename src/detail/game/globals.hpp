@@ -13,8 +13,6 @@ namespace m2de::detail::game::raw
 
 namespace m2de::detail::game::globals
 {
-    inline constexpr std::uintptr_t minimum_required_image_size = 0x01CB0000;
-
     // `*(module_base + 0x1CAF770) -> C_Game*` — single indirection.
     // From IDA: `mov rax, cs:g_CGame; mov r9, [rax+180h]`.
     inline constexpr memory::Global<raw::GameManager, memory::Indirection::Single>
