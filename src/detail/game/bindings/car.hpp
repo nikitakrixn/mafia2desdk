@@ -90,6 +90,27 @@ namespace m2de::detail::game::bindings::car
         static constexpr std::uintptr_t lock_entry_points     = 0xE22D30; // M2DE_CCar_LockEntryPoints
         static constexpr std::uintptr_t unlock_entry_points   = 0xE37160; // M2DE_CCar_UnlockEntryPoints
         static constexpr std::uintptr_t on_save_part          = 0x4AFD70; // M2DE_CCar_OnSavePart
+        static constexpr std::uintptr_t sound_arrived          = 0xE33C60; // M2DE_CCar_SoundArrived
+    };
+
+    // C_CarHearSoundMessage posted by M2DE_CCar_SoundArrived.
+    struct hear_sound_message
+    {
+        static constexpr std::uintptr_t vtable_rva = 0x18E8B80; // M2DE_VT_CCarHearSoundMessage
+        static constexpr std::uint32_t message_id = 0x120001;
+
+        struct vtable_slots
+        {
+            static constexpr std::size_t deleting_dtor = 0;
+            static constexpr std::size_t game_save     = 5;
+            static constexpr std::size_t game_load     = 6;
+        };
+
+        struct functions
+        {
+            static constexpr std::uintptr_t game_save = 0x391450; // M2DE_C_EntityMessage_GameSave
+            static constexpr std::uintptr_t game_load = 0x3914D0; // M2DE_C_EntityMessage_GameLoad
+        };
     };
 
     // C_Vehicle subobject functions (the subobject starts at offsets::vehicle_subobject).
