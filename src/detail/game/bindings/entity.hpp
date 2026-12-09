@@ -62,7 +62,7 @@ namespace m2de::detail::game::bindings::entity
 
     struct functions
     {
-        static constexpr std::uintptr_t construct               = 0x38FD70; // M2DE_CEntity_Construct
+        static constexpr std::uintptr_t construct               = 0x39B710; // M2DE_CEntity_Construct
         static constexpr std::uintptr_t scalar_deleting_dtor    = 0x39F310; // M2DE_CEntity_ScalarDeletingDestructor
         static constexpr std::uintptr_t get_entity_type         = 0x0B4290; // M2DE_CEntity_GetEntityType
         static constexpr std::uintptr_t get_frame_node          = 0x0B42C0; // M2DE_CEntity_GetFrameNode
