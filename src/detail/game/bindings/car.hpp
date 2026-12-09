@@ -77,7 +77,8 @@ namespace m2de::detail::game::bindings::car
 
         struct vtable_slots
         {
-            static constexpr std::size_t on_save_part = 1;
+            static constexpr std::size_t deleting_dtor = 0; // adjustor thunk to C_Car::~C_Car
+            static constexpr std::size_t on_save_part  = 1;
         };
     };
 
@@ -100,7 +101,7 @@ namespace m2de::detail::game::bindings::car
         static constexpr std::uintptr_t get_door_handle_point = 0x11C820; // M2DE_CCar_GetCarDoorHandlePoint
         static constexpr std::uintptr_t lock_entry_points     = 0xE22D30; // M2DE_CCar_LockEntryPoints
         static constexpr std::uintptr_t unlock_entry_points   = 0xE37160; // M2DE_CCar_UnlockEntryPoints
-        static constexpr std::uintptr_t on_save_part          = 0x4AFD70; // M2DE_CCar_OnSavePart
+        static constexpr std::uintptr_t on_save_part          = 0x4AFD70; // M2DE_CVehicle_OnSavePart
         static constexpr std::uintptr_t sound_arrived          = 0xE33C60; // M2DE_CCar_SoundArrived
     };
 
