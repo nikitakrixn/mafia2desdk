@@ -94,6 +94,7 @@ namespace m2de::detail::game::bindings::entity
         static constexpr std::uintptr_t update_idle_rc          = 0x0B4460; // M2DE_CEntity_UpdateIdleRC
         static constexpr std::uintptr_t update                  = 0x3BCE00; // M2DE_CEntity_Update
         static constexpr std::uintptr_t send_message_a          = 0x3B8E60; // M2DE_CEntity_SendMessageA
+        static constexpr std::uintptr_t forward_message_to_registered = 0x3A6DB0; // M2DE_CEntity_ForwardMessageToRegistered
     };
 
     // Sentinel table_id values observed in the entity list. A live entity

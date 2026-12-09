@@ -33,6 +33,13 @@ namespace m2de::detail::game::bindings::actor
         static constexpr std::size_t get_underwater_status       = 49;
     };
 
+    // C_ActorActivateMessage broadcast from C_Actor::OnActivate.
+    struct activate_message
+    {
+        static constexpr std::uintptr_t vtable_rva = 0x186CFE8; // M2DE_VT_CActorActivateMessage
+        static constexpr std::uint32_t message_id = 0x50004;
+    };
+
     struct functions
     {
         static constexpr std::uintptr_t construct                   = 0x38FB30; // M2DE_CActor_Construct
