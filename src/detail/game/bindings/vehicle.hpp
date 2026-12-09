@@ -99,6 +99,19 @@ namespace m2de::detail::game::bindings::vehicle
         static constexpr std::uintptr_t on_universal_rb_joint_break = 0x4AA200; // M2DE_CVehicle_OnUniversalRBJointBreak
         static constexpr std::uintptr_t on_activated               = 0x4AA2F0; // M2DE_CVehicle_OnActivated
         static constexpr std::uintptr_t on_simulation_step         = 0x47C6E0; // M2DE_CVehicle_OnSimulationStep
+        static constexpr std::uintptr_t close_skidmarks            = 0x47F480; // M2DE_CVehicle_CloseSkidmarks
+    };
+
+    // C_Deformation base subobject constructed first by M2DE_CVehicle_Construct.
+    struct deformation
+    {
+        static constexpr std::uintptr_t construct = 0x2D8C90; // M2DE_CDeformation_Construct
+    };
+
+    // C_RigidBody released during M2DE_CVehicle_Construct.
+    struct rigid_body
+    {
+        static constexpr std::uintptr_t destructor = 0x803C80; // M2DE_CRigidBody_Destructor
     };
 
     // C_SaveLoadManager helpers used by the save/load parts.
