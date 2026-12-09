@@ -71,6 +71,30 @@ else()
     target_compile_options(entity_list PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
+add_executable(entity_classes
+    examples/entity_classes/main.cpp
+)
+
+target_link_libraries(entity_classes PRIVATE m2de::sdk)
+
+if (MSVC)
+    target_compile_options(entity_classes PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(entity_classes PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_executable(car_seats
+    examples/car_seats/main.cpp
+)
+
+target_link_libraries(car_seats PRIVATE m2de::sdk)
+
+if (MSVC)
+    target_compile_options(car_seats PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(car_seats PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 add_library(entity_probe SHARED
     examples/entity_probe/dllmain.cpp
 )

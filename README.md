@@ -80,9 +80,9 @@ The SDK is internal: examples must run inside `Mafia II Definitive Edition.exe`.
    `%TEMP%\mafia2desdk_entity_probe.log` and emits the same text via `OutputDebugString`.
 5. Expected in FreeRide: `estimated entities` around 2400, `valid entities` close to it.
 
-The console examples (`entity_list`, `local_player_info`) will always report
-`attach failed` when run outside the game; they are meant to be embedded into
-an in-process tool or DLL.
+The console examples (`entity_list`, `local_player_info`, `entity_classes`,
+`car_seats`) will always report `attach failed` when run outside the game;
+they are meant to be embedded into an in-process tool or DLL.
 
 ## License
 
