@@ -1,5 +1,6 @@
 #include <m2de/sdk.hpp>
 
+#include "detail/game/bindings/catalog.hpp"
 #include "detail/runtime/context.hpp"
 
 namespace m2de
