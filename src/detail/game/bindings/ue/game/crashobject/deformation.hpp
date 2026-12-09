@@ -3,7 +3,7 @@
 #include <cstdint>
 
 // DE ue::game::crashobject::C_Deformation binding.
-namespace m2de::detail::game::bindings::deformation
+namespace m2de::detail::game::bindings::ue::game::crashobject::deformation
 {
     struct functions
     {

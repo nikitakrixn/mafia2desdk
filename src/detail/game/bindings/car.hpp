@@ -4,7 +4,7 @@
 #include <cstdint>
 
 #include "detail/game/bindings/actor_vehicle.hpp"
-#include "detail/game/bindings/vehicle.hpp"
+#include "detail/game/bindings/ue/game/vehicle/vehicle.hpp"
 
 // DE C_Car : public C_ActorVehicle binding (primary vtable RVA 0x1850030).
 namespace m2de::detail::game::bindings::car

@@ -3,7 +3,7 @@
 #include <cstdint>
 
 // DE ue::sys::physics::C_RigidBody binding.
-namespace m2de::detail::game::bindings::rigid_body
+namespace m2de::detail::game::bindings::ue::sys::physics::rigid_body
 {
     struct functions
     {

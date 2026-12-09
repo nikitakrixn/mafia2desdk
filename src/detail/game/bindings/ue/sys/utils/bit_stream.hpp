@@ -3,7 +3,7 @@
 #include <cstdint>
 
 // DE ue::sys::utils::C_BitStream binding.
-namespace m2de::detail::game::bindings::bit_stream
+namespace m2de::detail::game::bindings::ue::sys::utils::bit_stream
 {
     struct functions
     {

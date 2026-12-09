@@ -3,7 +3,7 @@
 #include <cstdint>
 
 // DE ue::game::crashobject::C_SaveLoadManager binding.
-namespace m2de::detail::game::bindings::save_load_manager
+namespace m2de::detail::game::bindings::ue::game::crashobject::save_load_manager
 {
     struct functions
     {

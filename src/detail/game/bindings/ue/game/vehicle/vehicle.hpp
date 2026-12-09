@@ -3,15 +3,13 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "detail/game/bindings/deformation.hpp"
+#include "detail/game/bindings/ue/game/crashobject/deformation.hpp"
+#include "detail/game/bindings/ue/game/crashobject/save_load_manager.hpp"
+#include "detail/game/bindings/ue/sys/physics/rigid_body.hpp"
 
 // DE ue::game::vehicle::C_Vehicle binding. C_Vehicle is embedded in C_Car at
 // +0xE0 (see car::offsets::vehicle_subobject); it is not a base of C_Car.
-//
-// Slot indices below refer to the generic C_Vehicle primary vtable at
-// vtable_rva. The C_Car constructor installs an override table at
-// car_subobject_vtable_rva with the same slot indices.
-namespace m2de::detail::game::bindings::vehicle
+namespace m2de::detail::game::bindings::ue::game::vehicle::vehicle
 {
     // Generic C_Vehicle primary vtable written by M2DE_CVehicle_Construct.
     inline constexpr std::uintptr_t vtable_rva = 0x1874140; // M2DE_VT_CVehicle
@@ -84,8 +82,8 @@ namespace m2de::detail::game::bindings::vehicle
         static constexpr std::uintptr_t deform_change_step2        = 0x485DB0; // M2DE_CVehicle_DeformChangeStep2
         static constexpr std::uintptr_t joint_break                = 0x4AA8A0; // M2DE_CVehicle_JointBreak
         static constexpr std::uintptr_t deform_part_energy_changed = 0x486340; // M2DE_CVehicle_DeformPartEnergyChanged
-        static constexpr std::uintptr_t can_unlink                 = deformation::functions::can_unlink;
-        static constexpr std::uintptr_t process_joint              = deformation::functions::process_joint;
+        static constexpr std::uintptr_t can_unlink                 = crashobject::deformation::functions::can_unlink;
+        static constexpr std::uintptr_t process_joint              = crashobject::deformation::functions::process_joint;
         static constexpr std::uintptr_t create_new_owner           = 0x482AF0; // M2DE_CVehicle_CreateNewOwner
         static constexpr std::uintptr_t init_rigid_body            = 0x4A56E0; // M2DE_CVehicle_InitRigidBody
         static constexpr std::uintptr_t init_joint                 = 0x4A0870; // M2DE_CVehicle_InitJoint
