@@ -23,6 +23,38 @@ namespace m2de::detail::game::bindings::car
         static constexpr std::ptrdiff_t door_begin    = 0x1048;
         static constexpr std::ptrdiff_t door_end      = 0x1050;
         static constexpr std::ptrdiff_t door_capacity = 0x1058;
+
+        // ai::hear::C_CarEar* created by M2DE_CCar_Construct.
+        static constexpr std::ptrdiff_t car_ear = 0x11A8;
+    };
+
+    // ai::hear::C_CarEar, a 0x20-byte member object at offsets::car_ear.
+    struct ear
+    {
+        static constexpr std::size_t class_size = 0x20;
+        static constexpr std::uintptr_t vtable_rva = 0x184FE68; // M2DE_VT_CCarEar
+
+        struct offsets
+        {
+            static constexpr std::ptrdiff_t owner = 0x18; // C_Car*
+        };
+
+        struct vtable_slots
+        {
+            static constexpr std::size_t deleting_dtor     = 0;
+            static constexpr std::size_t get_pos           = 1;
+            static constexpr std::size_t get_volume_limit  = 2;
+            static constexpr std::size_t use_complex_scene = 3;
+            static constexpr std::size_t recognize         = 4;
+        };
+
+        struct functions
+        {
+            static constexpr std::uintptr_t get_pos           = 0x10513F0; // M2DE_CCarEar_GetPos
+            static constexpr std::uintptr_t get_volume_limit  = 0x1051BC0; // M2DE_CCarEar_GetVolumeLimit
+            static constexpr std::uintptr_t use_complex_scene = 0x1072140; // M2DE_CCarEar_UseComplexScene
+            static constexpr std::uintptr_t recognize         = 0x1067DA0; // M2DE_CCarEar_Recognize
+        };
     };
 
     // Door descriptor entries read by M2DE_CCar_GetCarDoorHandlePoint.

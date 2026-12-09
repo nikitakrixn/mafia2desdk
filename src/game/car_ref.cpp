@@ -40,6 +40,21 @@ namespace m2de
         return *value;
     }
 
+    std::uintptr_t CarRef::car_ear_address() const noexcept
+    {
+        if (!address_)
+            return 0;
+
+        const auto value = detail::memory::try_read_field<std::uintptr_t>(
+            reinterpret_cast<const void*>(address_),
+            detail::game::bindings::car::offsets::car_ear);
+
+        if (!value || !detail::memory::is_probably_valid_address(*value))
+            return 0;
+
+        return *value;
+    }
+
     std::size_t CarRef::door_count() const noexcept
     {
         if (!address_)

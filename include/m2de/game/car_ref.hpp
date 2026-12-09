@@ -25,6 +25,9 @@ namespace m2de
         // C_AIController* at `+0xF10`, or 0 when absent.
         std::uintptr_t ai_controller_address() const noexcept;
 
+        // ai::hear::C_CarEar* at `+0x11A8`, or 0 when absent.
+        std::uintptr_t car_ear_address() const noexcept;
+
         // Door descriptor vector at `+0x1048/+0x1050` (0x1C-byte entries).
         std::size_t door_count() const noexcept;
 
