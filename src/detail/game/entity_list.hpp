@@ -3,30 +3,16 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "detail/game/bindings/entity_list.hpp"
 #include "detail/game/globals.hpp"
 #include "detail/memory/read.hpp"
 
 namespace m2de::detail::game
 {
-    // Layout from `C_EntityList` constructor `0x1403D1490` and `AddEntity`
-    // (`vtable[1]` = `0x1403D8E80`).
-    namespace entity_list_offsets
-    {
-        inline constexpr std::ptrdiff_t count          = 0x18; // u32 primary count
-        inline constexpr std::ptrdiff_t overflow_begin = 0x20; // vector<{entity*, u32}> begin
-        inline constexpr std::ptrdiff_t overflow_end   = 0x28; // vector<{entity*, u32}> end
-        inline constexpr std::ptrdiff_t entity_array   = 0x38; // C_Entity*[6000]
-    }
-
-    // `AddEntity` compares the primary count with `6000`, and the entity
-    // pointer array at `+0x38` spans exactly 6000 pointers (48000 bytes).
-    inline constexpr std::uint32_t primary_entity_capacity = 6000; // 0x1770
-
     // Overflow is a normal growing vector of 16-byte entries; the insertion
     // site imposes no fixed cap. This bound only keeps a corrupt begin/end
     // pair from producing a huge loop; it is not an engine limit.
     inline constexpr std::uint32_t overflow_sanity_limit = 1u << 20;
-    inline constexpr std::uint32_t overflow_entry_size = 16;
 
     // Read-only view over the `C_EntityList` layout.
     //
@@ -62,12 +48,14 @@ namespace m2de::detail::game
                 return 0;
 
             const auto count = memory::try_read_field<std::uint32_t>(
-                reinterpret_cast<const void*>(address_), entity_list_offsets::count);
+                reinterpret_cast<const void*>(address_), bindings::entity_list::offsets::primary_count);
 
             if (!count)
                 return 0;
 
-            return *count > primary_entity_capacity ? primary_entity_capacity : *count;
+            return *count > bindings::entity_list::primary_entity_capacity
+                ? bindings::entity_list::primary_entity_capacity
+                : *count;
         }
 
         std::uint32_t overflow_count() const noexcept
@@ -80,7 +68,7 @@ namespace m2de::detail::game
             if (!overflow_range(begin, end))
                 return 0;
 
-            const auto count = (end - begin) / overflow_entry_size;
+            const auto count = (end - begin) / bindings::entity_list::overflow_entry_size;
             if (count > overflow_sanity_limit)
                 return overflow_sanity_limit;
 
@@ -94,12 +82,12 @@ namespace m2de::detail::game
 
         std::uintptr_t primary_entity_at(std::uint32_t index) const noexcept
         {
-            if (address_ == 0 || index >= primary_entity_capacity)
+            if (address_ == 0 || index >= bindings::entity_list::primary_entity_capacity)
                 return 0;
 
             return memory::try_read_field<std::uintptr_t>(
                 reinterpret_cast<const void*>(address_),
-                entity_list_offsets::entity_array + static_cast<std::ptrdiff_t>(index) * 8)
+                bindings::entity_list::offsets::entity_array + static_cast<std::ptrdiff_t>(index) * 8)
                 .value_or(0);
         }
 
@@ -113,12 +101,12 @@ namespace m2de::detail::game
             if (!overflow_range(begin, end))
                 return 0;
 
-            if (index >= (end - begin) / overflow_entry_size)
+            if (index >= (end - begin) / bindings::entity_list::overflow_entry_size)
                 return 0;
 
             return memory::try_read<std::uintptr_t>(
                 begin,
-                static_cast<std::ptrdiff_t>(index) * overflow_entry_size)
+                static_cast<std::ptrdiff_t>(index) * bindings::entity_list::overflow_entry_size)
                 .value_or(0);
         }
 
@@ -128,7 +116,7 @@ namespace m2de::detail::game
             if (address_ == 0)
                 return;
 
-            for (std::uint32_t index = 0; index < primary_entity_capacity; ++index)
+            for (std::uint32_t index = 0; index < bindings::entity_list::primary_entity_capacity; ++index)
             {
                 const auto entity = primary_entity_at(index);
                 if (entity != 0 && memory::is_probably_valid_address(entity))
@@ -150,9 +138,9 @@ namespace m2de::detail::game
         bool overflow_range(std::uintptr_t& begin, std::uintptr_t& end) const noexcept
         {
             const auto begin_value = memory::try_read_field<std::uintptr_t>(
-                reinterpret_cast<const void*>(address_), entity_list_offsets::overflow_begin);
+                reinterpret_cast<const void*>(address_), bindings::entity_list::offsets::overflow_begin);
             const auto end_value = memory::try_read_field<std::uintptr_t>(
-                reinterpret_cast<const void*>(address_), entity_list_offsets::overflow_end);
+                reinterpret_cast<const void*>(address_), bindings::entity_list::offsets::overflow_end);
 
             if (!begin_value || !end_value)
                 return false;
@@ -167,7 +155,7 @@ namespace m2de::detail::game
                 return false;
             }
 
-            return (end - begin) % overflow_entry_size == 0;
+            return (end - begin) % bindings::entity_list::overflow_entry_size == 0;
         }
 
         std::uintptr_t address_ {};
