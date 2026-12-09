@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "detail/game/bindings/actor_vehicle.hpp"
+#include "detail/game/bindings/vehicle.hpp"
 
 // DE C_Car : public C_ActorVehicle binding (primary vtable RVA 0x1850030).
 namespace m2de::detail::game::bindings::car
@@ -69,19 +70,6 @@ namespace m2de::detail::game::bindings::car
     {
     };
 
-    // Secondary vtable of the C_Vehicle subobject at offsets::vehicle_subobject.
-    // It begins at RVA 0x1850298 and is not part of the C_Car primary vtable.
-    struct vehicle_vtable
-    {
-        static constexpr std::uintptr_t vtable_rva = 0x1850298; // M2DE_VT_CCar_Vehicle_PhThingDeform
-
-        struct vtable_slots
-        {
-            static constexpr std::size_t deleting_dtor = 0; // adjustor thunk to C_Car::~C_Car
-            static constexpr std::size_t on_save_part  = 1;
-        };
-    };
-
     // C_CarContactEvaluator, a 0x18-byte member at +0x1224.
     struct contact_evaluator
     {
@@ -101,7 +89,6 @@ namespace m2de::detail::game::bindings::car
         static constexpr std::uintptr_t get_door_handle_point = 0x11C820; // M2DE_CCar_GetCarDoorHandlePoint
         static constexpr std::uintptr_t lock_entry_points     = 0xE22D30; // M2DE_CCar_LockEntryPoints
         static constexpr std::uintptr_t unlock_entry_points   = 0xE37160; // M2DE_CCar_UnlockEntryPoints
-        static constexpr std::uintptr_t on_save_part          = 0x4AFD70; // M2DE_CVehicle_OnSavePart
         static constexpr std::uintptr_t sound_arrived          = 0xE33C60; // M2DE_CCar_SoundArrived
     };
 
@@ -123,19 +110,5 @@ namespace m2de::detail::game::bindings::car
             static constexpr std::uintptr_t game_save = 0x391450; // M2DE_C_EntityMessage_GameSave
             static constexpr std::uintptr_t game_load = 0x3914D0; // M2DE_C_EntityMessage_GameLoad
         };
-    };
-
-    // C_Vehicle subobject functions (the subobject starts at offsets::vehicle_subobject).
-    struct vehicle_functions
-    {
-        static constexpr std::uintptr_t construct   = 0x473AA0; // M2DE_CVehicle_Construct
-        static constexpr std::uintptr_t add_weight  = 0x47D820; // M2DE_CVehicle_AddWeight
-    };
-
-    // C_SaveLoadManager helpers used by OnSavePart.
-    struct save_load_functions
-    {
-        static constexpr std::uintptr_t add_dword = 0x2DCAA0; // M2DE_CSaveLoadManager_AddDword
-        static constexpr std::uintptr_t add_float = 0x2DCB40; // M2DE_CSaveLoadManager_AddFloat
     };
 }
