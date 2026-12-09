@@ -67,7 +67,18 @@ namespace m2de::detail::game::bindings::car
 
     struct vtable_slots : actor_vehicle::vtable_slots
     {
-        static constexpr std::size_t on_save_part = 78;
+    };
+
+    // Secondary vtable of the C_Vehicle subobject at offsets::vehicle_subobject.
+    // It begins at RVA 0x1850298 and is not part of the C_Car primary vtable.
+    struct vehicle_vtable
+    {
+        static constexpr std::uintptr_t vtable_rva = 0x1850298; // M2DE_VT_CCar_Vehicle_PhThingDeform
+
+        struct vtable_slots
+        {
+            static constexpr std::size_t on_save_part = 1;
+        };
     };
 
     // C_CarContactEvaluator, a 0x18-byte member at +0x1224.
