@@ -42,7 +42,7 @@ namespace m2de::detail::game::bindings::actor
 
     struct functions
     {
-        static constexpr std::uintptr_t construct                   = 0x38FB30; // M2DE_CActor_Construct
+        static constexpr std::uintptr_t construct                   = 0x39A7E0; // M2DE_CActor_Construct
         static constexpr std::uintptr_t destructor                  = 0x39EE40; // M2DE_CActor_Destructor
         static constexpr std::uintptr_t get_entity_type             = 0x0C2F00; // M2DE_CActor_GetEntityType (returns 5)
         static constexpr std::uintptr_t get_frame_node              = 0x0C3390; // M2DE_CActor_GetFrameNode
