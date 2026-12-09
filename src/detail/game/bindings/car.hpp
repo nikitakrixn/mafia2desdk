@@ -30,6 +30,8 @@ namespace m2de::detail::game::bindings::car
     };
 
     // ai::hear::C_CarEar, a 0x20-byte member object at offsets::car_ear.
+    // Created by M2DE_CCar_Construct and destroyed by M2DE_CCar_DestructorCore
+    // through vtable slot 0.
     struct ear
     {
         static constexpr std::size_t class_size = 0x20;
@@ -90,6 +92,7 @@ namespace m2de::detail::game::bindings::car
         static constexpr std::uintptr_t lock_entry_points     = 0xE22D30; // M2DE_CCar_LockEntryPoints
         static constexpr std::uintptr_t unlock_entry_points   = 0xE37160; // M2DE_CCar_UnlockEntryPoints
         static constexpr std::uintptr_t sound_arrived          = 0xE33C60; // M2DE_CCar_SoundArrived
+        static constexpr std::uintptr_t destructor_core         = 0x0F4610; // M2DE_CCar_DestructorCore
     };
 
     // C_CarHearSoundMessage posted by M2DE_CCar_SoundArrived.
