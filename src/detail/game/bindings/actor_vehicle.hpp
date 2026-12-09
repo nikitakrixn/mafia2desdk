@@ -21,6 +21,9 @@ namespace m2de::detail::game::bindings::actor_vehicle
         static constexpr std::ptrdiff_t enter_leave_capacity = 0xD8;
     };
 
+    // S_BusEnterLeave records are 0x18 bytes each.
+    inline constexpr std::size_t enter_leave_entry_size = 0x18;
+
     struct vtable_slots : actor::vtable_slots
     {
         static constexpr std::size_t clear                  = 50;
