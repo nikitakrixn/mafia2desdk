@@ -58,6 +58,10 @@ namespace m2de::detail::game::bindings::vehicle
         static constexpr std::size_t remove_volumes             = 31;
         static constexpr std::size_t set_spz_text               = 34;
         static constexpr std::size_t set_vehicle_dirty          = 36;
+        static constexpr std::size_t change_rigid_no_ibs        = 49;
+        static constexpr std::size_t on_universal_rb_joint_break = 56;
+        static constexpr std::size_t on_activated               = 57;
+        static constexpr std::size_t on_simulation_step         = 58;
     };
 
     struct functions
@@ -91,6 +95,10 @@ namespace m2de::detail::game::bindings::vehicle
         static constexpr std::uintptr_t remove_volumes             = 0x4B43A0; // M2DE_CVehicle_RemoveVolumes
         static constexpr std::uintptr_t set_spz_text               = 0x4BF080; // M2DE_CVehicle_SetSPZText
         static constexpr std::uintptr_t set_vehicle_dirty          = 0x4C1DC0; // M2DE_CVehicle_SetVehicleDirty
+        static constexpr std::uintptr_t change_rigid_no_ibs        = 0x47E710; // M2DE_CVehicle_ChangeRigidNoIBs
+        static constexpr std::uintptr_t on_universal_rb_joint_break = 0x4AA200; // M2DE_CVehicle_OnUniversalRBJointBreak
+        static constexpr std::uintptr_t on_activated               = 0x4AA2F0; // M2DE_CVehicle_OnActivated
+        static constexpr std::uintptr_t on_simulation_step         = 0x47C6E0; // M2DE_CVehicle_OnSimulationStep
     };
 
     // C_SaveLoadManager helpers used by the save/load parts.
