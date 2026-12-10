@@ -47,54 +47,7 @@ else()
     target_compile_options(mafia2desdk PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-add_executable(local_player_info
-    examples/local_player_info/main.cpp
-)
-
-target_link_libraries(local_player_info PRIVATE m2de::sdk)
-
-if (MSVC)
-    target_compile_options(local_player_info PRIVATE /W4 /permissive-)
-else()
-    target_compile_options(local_player_info PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-
-add_executable(entity_list
-    examples/entity_list/main.cpp
-)
-
-target_link_libraries(entity_list PRIVATE m2de::sdk)
-
-if (MSVC)
-    target_compile_options(entity_list PRIVATE /W4 /permissive-)
-else()
-    target_compile_options(entity_list PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-
-add_executable(entity_classes
-    examples/entity_classes/main.cpp
-)
-
-target_link_libraries(entity_classes PRIVATE m2de::sdk)
-
-if (MSVC)
-    target_compile_options(entity_classes PRIVATE /W4 /permissive-)
-else()
-    target_compile_options(entity_classes PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-
-add_executable(car_seats
-    examples/car_seats/main.cpp
-)
-
-target_link_libraries(car_seats PRIVATE m2de::sdk)
-
-if (MSVC)
-    target_compile_options(car_seats PRIVATE /W4 /permissive-)
-else()
-    target_compile_options(car_seats PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-
+# In-process DLL examples: inject into Mafia II Definitive Edition.exe.
 add_library(entity_probe SHARED
     examples/entity_probe/dllmain.cpp
 )
@@ -106,4 +59,17 @@ if (MSVC)
     target_compile_options(entity_probe PRIVATE /W4 /permissive-)
 else()
     target_compile_options(entity_probe PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_library(hierarchy_probe SHARED
+    examples/hierarchy_probe/dllmain.cpp
+)
+
+target_link_libraries(hierarchy_probe PRIVATE m2de::sdk)
+target_compile_definitions(hierarchy_probe PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+
+if (MSVC)
+    target_compile_options(hierarchy_probe PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(hierarchy_probe PRIVATE -Wall -Wextra -Wpedantic)
 endif()

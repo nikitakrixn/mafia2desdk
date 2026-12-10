@@ -71,18 +71,18 @@ All public getters are `noexcept`: an invalid or empty `*Ref` yields `0`, an emp
 
 The SDK is internal: examples must run inside `Mafia II Definitive Edition.exe`.
 
-1. Build the DLL probe:
-   `cmake --build build --config Debug --target entity_probe`
+1. Build the DLL probes:
+   `cmake --build build --config Debug`
 2. Launch the game and load a save (e.g. FreeRide).
-3. Inject `build/Debug/entity_probe.dll` into the game process
-   (Cheat Engine: Memory View -> Tools -> Inject DLL, or any x64 DLL injector).
-4. The probe waits until the entity list is populated, then writes
-   `%TEMP%\mafia2desdk_entity_probe.log` and emits the same text via `OutputDebugString`.
-5. Expected in FreeRide: `estimated entities` around 2400, `valid entities` close to it.
-
-The console examples (`entity_list`, `local_player_info`, `entity_classes`,
-`car_seats`) will always report `attach failed` when run outside the game;
-they are meant to be embedded into an in-process tool or DLL.
+3. Inject `build/Debug/entity_probe.dll` (or `hierarchy_probe.dll`) into the game
+   process (Cheat Engine: Memory View -> Tools -> Inject DLL, or any x64 DLL
+   injector).
+4. Each probe waits until the entity list is populated, then writes its log
+   (`%TEMP%\mafia2desdk_entity_probe.log` or
+   `%TEMP%\mafia2desdk_hierarchy_probe.log`) and emits the same text via
+   `OutputDebugString`.
+5. Expected in FreeRide: `estimated entities` around 2400, `valid entities` close
+   to it.
 
 ## License
 
