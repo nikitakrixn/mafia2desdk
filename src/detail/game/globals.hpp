@@ -14,7 +14,7 @@ namespace m2de::detail::game::raw
 namespace m2de::detail::game::globals
 {
     // `*(module_base + 0x1CAF770) -> C_Game*` — single indirection.
-    // From IDA: `mov rax, cs:g_CGame; mov r9, [rax+180h]`.
+    // From IDA: `mov rax, cs:g_C_Game; mov r9, [rax+180h]`.
     inline constexpr memory::Global<raw::GameManager, memory::Indirection::Single>
         game_manager { 0x1CAF770 };
 
