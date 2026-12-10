@@ -34,6 +34,7 @@
 #include "detail/game/bindings/ue/sys/threads/c_thread.hpp"
 #include "detail/game/bindings/ue/sys/threads/c_thread_mgr.hpp"
 #include "detail/game/bindings/ue/sys/threads/i_sys_threads.hpp"
+#include "detail/game/bindings/ue/sys/threads/s_threads_config.hpp"
 #include "detail/game/bindings/ue/sys/threads/threads.hpp"
 #include "detail/game/bindings/ue/sys/utils/bit_stream.hpp"
 #include "detail/game/bindings/ue/sys/utils/random.hpp"
