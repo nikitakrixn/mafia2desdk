@@ -20,6 +20,7 @@
 #include "detail/game/bindings/seat/car_seat.hpp"
 #include "detail/game/bindings/startup/command_line.hpp"
 #include "detail/game/bindings/startup/init_done.hpp"
+#include "detail/game/bindings/startup/modules.hpp"
 #include "detail/game/bindings/startup/system_init_done.hpp"
 #include "detail/game/bindings/startup/win_main.hpp"
 #include "detail/game/bindings/traffic_car.hpp"
