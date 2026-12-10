@@ -29,6 +29,8 @@
 #include "detail/game/bindings/ue/game/crashobject/save_load_manager.hpp"
 #include "detail/game/bindings/ue/game/vehicle/vehicle.hpp"
 #include "detail/game/bindings/ue/sys/core/scene.hpp"
+#include "detail/game/bindings/ue/sys/compression/compression.hpp"
+#include "detail/game/bindings/ue/sys/filesystem/filesystem.hpp"
 #include "detail/game/bindings/ue/sys/memorymanager/memory_manager.hpp"
 #include "detail/game/bindings/ue/sys/physics/rigid_body.hpp"
 #include "detail/game/bindings/ue/sys/threads/c_thread.hpp"
@@ -38,3 +40,4 @@
 #include "detail/game/bindings/ue/sys/threads/threads.hpp"
 #include "detail/game/bindings/ue/sys/utils/bit_stream.hpp"
 #include "detail/game/bindings/ue/sys/utils/random.hpp"
+#include "detail/game/bindings/ue/sys/utils/utils.hpp"
