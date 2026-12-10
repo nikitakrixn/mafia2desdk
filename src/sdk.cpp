@@ -29,4 +29,14 @@ namespace m2de
     {
         return {};
     }
+
+    ModuleTable Sdk::modules() const noexcept
+    {
+        return {};
+    }
+
+    CommandLine Sdk::command_line() const noexcept
+    {
+        return {};
+    }
 }

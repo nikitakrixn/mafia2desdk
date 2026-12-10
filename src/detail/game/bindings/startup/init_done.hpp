@@ -37,6 +37,31 @@ namespace m2de::detail::game::bindings::startup::init_done
         static constexpr std::uintptr_t set_render_states    = 0x14EFE0; // M2DE_C_InitDone::SetRenderStates
     };
 
+    // Calling conventions for the entries above, read straight off the
+    // decompiled bodies. All of them are free functions: Init and Done carry
+    // no `this`, and InitModule/DoneModule take the table row as their only
+    // argument rather than a C_InitDone instance.
+    struct signatures
+    {
+        // Runs every registered init step. -1 runs all of them; a value >= 0
+        // stops the walk at that index. Returns 1 only when the walk finished.
+        using Init = std::uint8_t (*)(std::int32_t max_init_step);
+
+        // Shutdown counterpart of Init. Static, no receiver.
+        using Done = std::uint64_t (*)();
+
+        // Constant number of rows in the table (29 for this build).
+        using GetModuleCount = std::int64_t (*)();
+
+        // Calls entry->init_callback when present, stores its result into
+        // entry->initialized and returns it; otherwise returns the stored flag.
+        using InitModule = std::int64_t (*)(const module_entry* entry);
+
+        // Calls entry->done_callback when present and the row is initialized.
+        // Returns 1 when there is nothing left to do or the callback succeeded.
+        using DoneModule = std::uint8_t (*)(const module_entry* entry);
+    };
+
     struct globals
     {
         static constexpr std::uintptr_t command_line = 0x1CA1F78; // M2DE_C_InitDone::m_CommandLine

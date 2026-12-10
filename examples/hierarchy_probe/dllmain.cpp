@@ -88,6 +88,35 @@ namespace
             out << "module base: 0x" << std::hex << std::uppercase << sdk.base()
                 << std::dec << '\n';
 
+            // Startup subsystem table: a real call into C_InitDone followed by
+            // guarded reads of the rows it walks.
+            const auto modules = sdk.modules();
+            out << "modules: " << modules.size() << " (table "
+                << (modules.valid() ? "ok" : "missing") << ")\n";
+
+            for (std::size_t index = 0; index < modules.size(); ++index)
+            {
+                out << "  [" << index << "] " << modules.name(index)
+                    << " initialized=" << (modules.initialized(index) ? 1 : 0)
+                    << '\n';
+            }
+
+            // Engine-side command line accessors, called through their
+            // declared signatures.
+            const auto command_line = sdk.command_line();
+            out << "command line: " << (command_line.valid() ? "ok" : "missing");
+            if (const auto telemetry = command_line.find("RADTelemetryIP"))
+            {
+                out << ", RADTelemetryIP params="
+                    << command_line.parameter_count(*telemetry)
+                    << " value=" << command_line.parameter(*telemetry);
+            }
+            else
+            {
+                out << ", RADTelemetryIP absent";
+            }
+            out << '\n';
+
             std::size_t entities = 0;
             std::size_t actors = 0;
             std::size_t humans = 0;

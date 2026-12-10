@@ -11,6 +11,8 @@
 #include <m2de/game/human_ref.hpp>
 #include <m2de/game/player_ref.hpp>
 #include <m2de/game/seat_ref.hpp>
+#include <m2de/startup/command_line.hpp>
+#include <m2de/startup/module_table.hpp>
 #include <m2de/systems/entity_system.hpp>
 #include <m2de/systems/player_system.hpp>
 
@@ -25,5 +27,7 @@ namespace m2de
 
         EntitySystem entities() const noexcept;
         PlayerSystem players() const noexcept;
+        ModuleTable modules() const noexcept;
+        CommandLine command_line() const noexcept;
     };
 }

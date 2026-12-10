@@ -24,6 +24,8 @@ add_library(mafia2desdk STATIC
     src/game/seat_ref.cpp
     src/systems/player_system.cpp
     src/systems/entity_system.cpp
+    src/startup/command_line.cpp
+    src/startup/module_table.cpp
     src/detail/game/image.cpp
     src/detail/runtime/context.cpp
     src/detail/runtime/module.cpp

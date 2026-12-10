@@ -39,5 +39,7 @@
 #include "detail/game/bindings/ue/sys/threads/s_threads_config.hpp"
 #include "detail/game/bindings/ue/sys/threads/threads.hpp"
 #include "detail/game/bindings/ue/sys/utils/bit_stream.hpp"
+#include "detail/game/bindings/ue/sys/utils/priority_stream_manager.hpp"
 #include "detail/game/bindings/ue/sys/utils/random.hpp"
 #include "detail/game/bindings/ue/sys/utils/utils.hpp"
+#include "detail/game/bindings/ue/sys/utils/xml_holder.hpp"

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <cstring>
 #include <optional>
+#include <string_view>
 #include <type_traits>
 
 #include <Windows.h>
@@ -89,5 +90,31 @@ namespace m2de::detail::memory
     std::optional<T> try_read_field(const void* self, std::ptrdiff_t offset) noexcept
     {
         return try_read<T>(reinterpret_cast<std::uintptr_t>(self), offset);
+    }
+
+    // Reads a NUL-terminated string out of game memory, one guarded byte at a
+    // time, so a stale pointer cannot fault the process. Yields std::nullopt
+    // when the address is unusable, a byte cannot be read, or no terminator
+    // shows up within `maximum_length`.
+    //
+    // The returned view borrows game memory: it stays valid only while the
+    // game image stays mapped.
+    inline std::optional<std::string_view> try_read_c_string(
+        std::uintptr_t address, std::size_t maximum_length = 64) noexcept
+    {
+        if (!is_probably_valid_address(address))
+            return std::nullopt;
+
+        for (std::size_t length = 0; length < maximum_length; ++length)
+        {
+            const auto character = try_read<char>(address + length);
+            if (!character)
+                return std::nullopt;
+
+            if (*character == '\0')
+                return std::string_view(reinterpret_cast<const char*>(address), length);
+        }
+
+        return std::nullopt;
     }
 }
