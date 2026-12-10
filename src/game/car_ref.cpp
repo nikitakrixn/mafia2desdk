@@ -1,6 +1,6 @@
 #include <m2de/game/car_ref.hpp>
 
-#include "detail/game/bindings/car.hpp"
+#include "detail/game/bindings/car/car.hpp"
 #include "detail/memory/read.hpp"
 
 namespace m2de

@@ -1,6 +1,6 @@
 #include <m2de/game/seat_ref.hpp>
 
-#include "detail/game/bindings/seat.hpp"
+#include "detail/game/bindings/seat/car_seat.hpp"
 #include "detail/memory/read.hpp"
 
 namespace m2de
