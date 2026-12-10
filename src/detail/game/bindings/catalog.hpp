@@ -31,5 +31,6 @@
 #include "detail/game/bindings/ue/sys/core/scene.hpp"
 #include "detail/game/bindings/ue/sys/memorymanager/memory_manager.hpp"
 #include "detail/game/bindings/ue/sys/physics/rigid_body.hpp"
+#include "detail/game/bindings/ue/sys/threads/threads.hpp"
 #include "detail/game/bindings/ue/sys/utils/bit_stream.hpp"
 #include "detail/game/bindings/ue/sys/utils/random.hpp"
