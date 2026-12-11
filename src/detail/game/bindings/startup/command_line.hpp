@@ -39,6 +39,12 @@ namespace m2de::detail::game::bindings::startup::command_line
         static constexpr std::uintptr_t find_command             = 0x3E20B0; // M2DE_C_CommandLine::FindCommand
         static constexpr std::uintptr_t get_command_param        = 0x3E91B0; // M2DE_C_CommandLine::GetCommandParam
         static constexpr std::uintptr_t get_command_params_count = 0x3E9200; // M2DE_C_CommandLine::GetCommandParamsCount
+
+        // Parser internals: only ProcessCommandLine calls these, and only to
+        // build up the command list while walking the raw line.
+        static constexpr std::uintptr_t append_token   = 0x3D93A0; // M2DE_C_CommandLine_AppendToken
+        static constexpr std::uintptr_t push_back_param = 0x400C60; // M2DE_C_CommandLine_PushBackParam
+        static constexpr std::uintptr_t insert_command = 0x3C9D80; // M2DE_C_CommandLine_InsertCommand
     };
 
     // Calling conventions read off the decompiled bodies. `self` is the

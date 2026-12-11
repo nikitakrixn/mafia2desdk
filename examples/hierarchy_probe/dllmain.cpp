@@ -117,6 +117,28 @@ namespace
             }
             out << '\n';
 
+            // Virtual file system singleton: one guarded read of the global
+            // the engine's own getter returns.
+            const auto vfs = sdk.filesystem();
+            out << "vfs: " << (vfs.ready() ? "ready" : "not ready");
+            if (vfs.ready())
+            {
+                out << " instance=0x" << std::hex << std::uppercase << vfs.instance()
+                    << std::dec;
+            }
+            out << '\n';
+
+            // Ticked-module registry: guarded reads of the fixed array and
+            // the live count next to it.
+            const auto ticked = sdk.ticked_modules();
+            out << "ticked modules: " << ticked.count() << '\n';
+
+            for (std::size_t index = 0; index < ticked.count(); ++index)
+            {
+                out << "  [" << index << "] 0x" << std::hex << std::uppercase
+                    << ticked.module(index) << std::dec << '\n';
+            }
+
             std::size_t entities = 0;
             std::size_t actors = 0;
             std::size_t humans = 0;

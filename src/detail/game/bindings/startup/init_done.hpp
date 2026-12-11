@@ -34,7 +34,26 @@ namespace m2de::detail::game::bindings::startup::init_done
         static constexpr std::uintptr_t done_module          = 0x10E620; // M2DE_C_InitDone::DoneModule
         static constexpr std::uintptr_t shutdown_module      = 0x154B30; // M2DE_C_InitDone::ShutdownModule
         static constexpr std::uintptr_t run_application_loop = 0x1192B0; // M2DE_RunApplicationLoop
+        static constexpr std::uintptr_t run_menu_loop        = 0x1193C0; // M2DE_RunMenuLoop
+        static constexpr std::uintptr_t run_single_threaded_game_loop = 0x1195B0; // M2DE_RunSingleThreadedGameLoop
         static constexpr std::uintptr_t set_render_states    = 0x14EFE0; // M2DE_C_InitDone::SetRenderStates
+    };
+
+    // The three loop entry points are free functions, not C_InitDone or
+    // C_Game members: RunMenuLoop takes no arguments at all and
+    // RunSingleThreadedGameLoop only takes the context. They are grouped
+    // here because RunApplicationLoop is what the Init/Done pair brackets.
+    struct loop_signatures
+    {
+        // Drives the menu loop and, once a game is requested, the game loop,
+        // until the application is asked to exit.
+        using RunApplicationLoop = void (*)(const void* context);
+
+        // Menu-only loop; no context argument in this build.
+        using RunMenuLoop = void (*)();
+
+        // Single-threaded game loop over an already-built context.
+        using RunSingleThreadedGameLoop = void (*)(const void* context);
     };
 
     // Calling conventions for the entries above, read straight off the

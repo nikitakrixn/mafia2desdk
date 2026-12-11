@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include <m2de/core/result.hpp>
+#include <m2de/filesystem/virtual_file_system.hpp>
 #include <m2de/game/actor_ref.hpp>
 #include <m2de/game/actor_vehicle_ref.hpp>
 #include <m2de/game/car_ref.hpp>
@@ -15,6 +16,7 @@
 #include <m2de/startup/module_table.hpp>
 #include <m2de/systems/entity_system.hpp>
 #include <m2de/systems/player_system.hpp>
+#include <m2de/systems/ticked_module_system.hpp>
 
 namespace m2de
 {
@@ -27,6 +29,8 @@ namespace m2de
 
         EntitySystem entities() const noexcept;
         PlayerSystem players() const noexcept;
+        TickedModuleSystem ticked_modules() const noexcept;
+        VirtualFileSystem filesystem() const noexcept;
         ModuleTable modules() const noexcept;
         CommandLine command_line() const noexcept;
     };

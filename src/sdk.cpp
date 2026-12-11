@@ -30,6 +30,16 @@ namespace m2de
         return {};
     }
 
+    TickedModuleSystem Sdk::ticked_modules() const noexcept
+    {
+        return {};
+    }
+
+    VirtualFileSystem Sdk::filesystem() const noexcept
+    {
+        return {};
+    }
+
     ModuleTable Sdk::modules() const noexcept
     {
         return {};
