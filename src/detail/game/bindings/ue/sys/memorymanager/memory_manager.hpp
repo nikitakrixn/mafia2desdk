@@ -18,6 +18,10 @@ namespace m2de::detail::game::bindings::ue::sys::memorymanager
         static constexpr std::uintptr_t dispatch_allocator = 0x0B2200; // M2DE_MemoryManager_DispatchToAllocator
         static constexpr std::uintptr_t lazy_init          = 0x7C72A0; // M2DE_MemoryManager_LazyInit
         static constexpr std::uintptr_t increment_counter  = 0x15EC180; // M2DE_MemoryManager_IncrementInitCounter
+
+        // Builds a fixed-size allocator with the engine's default settings.
+        static constexpr std::uintptr_t create_fixed_allocator_dynamic_default =
+            0x7CF2B0; // M2DE_ue_sys_memorymanager_CreateFixedAllocatorDynamicDefault
     };
 
     struct globals

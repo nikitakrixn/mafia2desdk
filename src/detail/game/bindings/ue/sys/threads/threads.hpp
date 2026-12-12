@@ -9,6 +9,10 @@ namespace m2de::detail::game::bindings::ue::sys::threads
     {
         static constexpr std::uintptr_t initialize      = 0xA38EE0; // M2DE_ue_sys_threads_Initialize
         static constexpr std::uintptr_t deinitialize    = 0xA37B30; // M2DE_ue_sys_threads_Deinitialize
+
+        // Fills a T_ThreadId: +0x00 GetCurrentThreadId(), +0x08 optional
+        // reference-counted thread object.
+        static constexpr std::uintptr_t get_actual_thread_id = 0xA387C0; // M2DE_ue_sys_threads_GetActualThreadId
     };
 
     // I_SysThreads::GetInstance() returns the C_ThreadMgr instance
