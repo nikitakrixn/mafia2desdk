@@ -28,5 +28,10 @@ namespace m2de::detail::game::bindings::ue::sys::memorymanager
     {
         static constexpr std::uintptr_t global_new_memory_buffer_size              = 0x1CBC188; // M2DE_ue::sys::memorymanager::gGlobalNewMemoryBufferSize
         static constexpr std::uintptr_t global_new_small_blocks_memory_buffer_size = 0x1CD4590; // M2DE_ue::sys::memorymanager::gGlobalNewSmallBlocksMemoryBufferSize
+
+        // Single instance published by Initialize and cleared again by the
+        // shutdown path in sub_1407D1B20. Also installed as the allocator of
+        // the Lua class registry vector.
+        static constexpr std::uintptr_t instance = 0x1CD4A38; // M2DE_ue_sys_memorymanager_g_instance
     };
 }
