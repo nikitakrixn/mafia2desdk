@@ -32,6 +32,7 @@ Current focus:
 - entity list (`C_EntityList`) enumeration
 - factory type classification
 - typed wrappers for game objects
+- Lua class registry introspection
 
 ## Repository layout
 
@@ -67,6 +68,41 @@ For now, the SDK is designed primarily for **in-process usage** inside Mafia II:
 
 All public getters are `noexcept`: an invalid or empty `*Ref` yields `0`, an empty ref, or `std::nullopt` instead of throwing. Field reads are guarded (SEH on MSVC), so a stale or unmapped pointer does not fault the game. Only `Sdk::attach()` reports a failure message.
 
+## Lua class registry
+
+`m2de::LuaClassRegistry` is a read-only, guarded view of the engine's Lua class
+registry (`ue::sys::lua`): the vector that `LuaRegisterCPPClass` appends a class
+record to and `LuaReflectCPPClasses` rebuilds from the canonical name table.
+Nothing but memory is read, so the view is safe to use from any thread while the
+game is attached, and every returned string borrows game memory.
+
+```cpp
+m2de::Sdk sdk;
+if (!sdk.attach())
+    return;
+
+const auto registry = sdk.lua_classes();
+
+for (std::size_t index = 0; index < registry.size(); ++index)
+{
+    if (const auto info = registry.at(index))
+        log(info->name, info->flags, info->id);   // name, record flags, counterpart index
+}
+
+if (const auto index = registry.find("C_Car"))
+{
+    const auto info = registry.at(*index);
+    // ...
+}
+
+// The fixed canonical name table the registry is matched against.
+for (std::size_t index = 0; index < registry.canonical_count(); ++index)
+    log(*registry.canonical_name(index));
+```
+
+`lua_registry_probe.dll` dumps the whole registry to
+`%TEMP%\mafia2desdk_lua_registry_probe.log`.
+
 ## Verifying in-game
 
 The SDK is internal: examples must run inside `Mafia II Definitive Edition.exe`.
@@ -74,12 +110,14 @@ The SDK is internal: examples must run inside `Mafia II Definitive Edition.exe`.
 1. Build the DLL probes:
    `cmake --build build --config Debug`
 2. Launch the game and load a save (e.g. FreeRide).
-3. Inject `build/Debug/entity_probe.dll` (or `hierarchy_probe.dll`) into the game
+3. Inject `build/Debug/entity_probe.dll` (or `hierarchy_probe.dll`,
+   `lua_registry_probe.dll`) into the game
    process (Cheat Engine: Memory View -> Tools -> Inject DLL, or any x64 DLL
    injector).
 4. Each probe waits until the entity list is populated, then writes its log
-   (`%TEMP%\mafia2desdk_entity_probe.log` or
-   `%TEMP%\mafia2desdk_hierarchy_probe.log`) and emits the same text via
+   (`%TEMP%\mafia2desdk_entity_probe.log`,
+   `%TEMP%\mafia2desdk_hierarchy_probe.log` or
+   `%TEMP%\mafia2desdk_lua_registry_probe.log`) and emits the same text via
    `OutputDebugString`.
 5. Expected in FreeRide: `estimated entities` around 2400, `valid entities` close
    to it.

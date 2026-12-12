@@ -26,6 +26,7 @@ add_library(mafia2desdk STATIC
     src/systems/entity_system.cpp
     src/systems/ticked_module_system.cpp
     src/filesystem/virtual_file_system.cpp
+    src/script/lua_class_registry.cpp
     src/startup/command_line.cpp
     src/startup/module_table.cpp
     src/detail/game/image.cpp
@@ -76,4 +77,17 @@ if (MSVC)
     target_compile_options(hierarchy_probe PRIVATE /W4 /permissive-)
 else()
     target_compile_options(hierarchy_probe PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_library(lua_registry_probe SHARED
+    examples/lua_registry_probe/dllmain.cpp
+)
+
+target_link_libraries(lua_registry_probe PRIVATE m2de::sdk)
+target_compile_definitions(lua_registry_probe PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+
+if (MSVC)
+    target_compile_options(lua_registry_probe PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(lua_registry_probe PRIVATE -Wall -Wextra -Wpedantic)
 endif()

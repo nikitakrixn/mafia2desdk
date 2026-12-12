@@ -49,4 +49,9 @@ namespace m2de
     {
         return {};
     }
+
+    LuaClassRegistry Sdk::lua_classes() const noexcept
+    {
+        return {};
+    }
 }
