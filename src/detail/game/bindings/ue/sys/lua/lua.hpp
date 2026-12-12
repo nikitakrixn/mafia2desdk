@@ -20,6 +20,34 @@ namespace m2de::detail::game::bindings::ue::sys::lua
         // Returns the static vector of registered Lua classes; safe to call
         // at any time, it lazily constructs the vector on first use.
         static constexpr std::uintptr_t get_class_registry   = 0x7B1640; // M2DE_ue_sys_lua_GetClassRegistry
+
+        // LuaRegisterCPPClass: appends one class record to the registry.
+        // Arguments are (class name, linked name, descriptor, flags, id).
+        static constexpr std::uintptr_t register_class       = 0x7B3020; // M2DE_Lua_RegisterClass
+
+        // LuaReflectCPPClasses: walks the canonical class-name list and
+        // materialises the registry records; returns the record pointer.
+        static constexpr std::uintptr_t reflect_cpp_classes  = 0x7B22D0; // M2DE_ue_sys_lua_LuaReflectCPPClasses
+
+        // LuaRegisterCPPClassData: locates the registry record by class name
+        // and stores the descriptor into it (record field +0x18).
+        static constexpr std::uintptr_t register_class_data  = 0x7B32A0; // M2DE_ue_sys_lua_LuaRegisterCPPClassData
+
+        // LuaDefineRegisteredClasses: fetches the registry and reflects it.
+        // Runs on every script-machine state reset.
+        static constexpr std::uintptr_t define_registered_classes = 0x7B0DE0; // M2DE_ue_sys_lua_LuaDefineRegisteredClasses
+
+        // LuaGetEnumWrappers: lazily builds the static set of enum wrappers
+        // and returns a pointer to the set container.
+        static constexpr std::uintptr_t get_enum_wrappers    = 0x7B1720; // M2DE_ue_sys_lua_LuaGetEnumWrappers
+
+        // LuaRegisterEnumCreation: inserts (wrapper name, wrapper pointer)
+        // into the enum-wrapper set.
+        static constexpr std::uintptr_t register_enum_creation = 0x7B3310; // M2DE_ue_sys_lua_LuaRegisterEnumCreation
+
+        // Tears the enum-wrapper set down; registered with atexit the first
+        // time get_enum_wrappers runs.
+        static constexpr std::uintptr_t destroy_enum_wrappers = 0x181BE90; // M2DE_ue_sys_lua_DestroyEnumWrappers
     };
 
     // One entry of the class registry vector, read straight off
@@ -56,5 +84,11 @@ namespace m2de::detail::game::bindings::ue::sys::lua
         static constexpr std::uintptr_t class_registry       = 0x1CBC0A0; // M2DE_ue_sys_lua_g_classRegistry_allocator
         static constexpr std::uintptr_t class_registry_bounds = 0x1CBC0A8; // M2DE_ue_sys_lua_g_classRegistry_bounds
         static constexpr std::uintptr_t class_registry_endcap = 0x1CBC0B8; // M2DE_ue_sys_lua_g_classRegistry_endcap
+
+        // Enum-wrapper set container: +0x00 allocator source (the
+        // memorymanager instance), +0x08 tree root node.
+        static constexpr std::uintptr_t enum_wrappers        = 0x1CBC078; // M2DE_ue_sys_lua_g_enumWrappers_set
+        static constexpr std::uintptr_t enum_wrappers_header = 0x1CBC080; // M2DE_ue_sys_lua_g_enumWrappers_header
+        static constexpr std::uintptr_t enum_wrappers_guard  = 0x1CBC090; // M2DE_ue_sys_lua_g_enumWrappers_guard
     };
 }
