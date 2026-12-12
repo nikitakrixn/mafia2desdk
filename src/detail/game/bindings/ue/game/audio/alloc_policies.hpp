@@ -10,7 +10,7 @@ namespace m2de::detail::game::bindings::ue::game::audio
     {
         struct globals
         {
-            static constexpr std::uintptr_t instance = 0x1CABC0; // M2DE_ue_game_audio_C_SectorSceneAllocPolicy_m_Instance
+            static constexpr std::uintptr_t instance = 0x1CABBC0; // M2DE_ue_game_audio_C_SectorSceneAllocPolicy_m_Instance
         };
     };
 
@@ -18,7 +18,7 @@ namespace m2de::detail::game::bindings::ue::game::audio
     {
         struct globals
         {
-            static constexpr std::uintptr_t instance = 0x1CABB8; // M2DE_ue_game_audio_C_SoundTableAllocPolicy_m_Instance
+            static constexpr std::uintptr_t instance = 0x1CABBB8; // M2DE_ue_game_audio_C_SoundTableAllocPolicy_m_Instance
         };
     };
 }

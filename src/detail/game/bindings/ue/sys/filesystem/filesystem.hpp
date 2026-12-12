@@ -21,7 +21,7 @@ namespace m2de::detail::game::bindings::ue::sys::filesystem
         struct functions
         {
             static constexpr std::uintptr_t constructor   = 0xAAE800; // M2DE_ue::sys::filesystem::S_Init::S_Init
-            static constexpr std::uintptr_t destructor    = 0xAAEFE0; // M2DE_ue::sys::filesystem::S_Init::~S_Init
+            static constexpr std::uintptr_t destructor    = 0xAAEFE0; // M2DE_ue::sys::filesystem::S_Init::_S_Init
         };
     };
 }
