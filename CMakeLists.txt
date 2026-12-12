@@ -23,6 +23,7 @@ add_library(mafia2desdk STATIC
     src/game/car_ref.cpp
     src/game/seat_ref.cpp
     src/systems/player_system.cpp
+    src/systems/core_system.cpp
     src/systems/entity_system.cpp
     src/systems/ticked_module_system.cpp
     src/filesystem/virtual_file_system.cpp

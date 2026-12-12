@@ -18,6 +18,17 @@ namespace m2de::detail::game::bindings::ue::sys::core
         static constexpr std::uintptr_t test_major_version_number = 0x72C2A0; // M2DE_ue_sys_core_TestMajorVersionNumber
     };
 
+    // Calling conventions read off the decompiled bodies: both entries are
+    // free functions with no receiver.
+    struct signatures
+    {
+        // True once the ModuleSingletonHolder slot has been filled.
+        using IsInitialized = bool (*)();
+
+        // The C_Core singleton behind I_Core, or nullptr before Initialize.
+        using GetInstance = void* (*)();
+    };
+
     struct globals
     {
         // Slot read by I_Core::GetInstance / IsInitialized.

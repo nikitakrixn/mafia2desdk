@@ -15,6 +15,7 @@
 #include <m2de/script/lua_class_registry.hpp>
 #include <m2de/startup/command_line.hpp>
 #include <m2de/startup/module_table.hpp>
+#include <m2de/systems/core_system.hpp>
 #include <m2de/systems/entity_system.hpp>
 #include <m2de/systems/player_system.hpp>
 #include <m2de/systems/ticked_module_system.hpp>
@@ -35,5 +36,6 @@ namespace m2de
         ModuleTable modules() const noexcept;
         CommandLine command_line() const noexcept;
         LuaClassRegistry lua_classes() const noexcept;
+        CoreSystem core() const noexcept;
     };
 }

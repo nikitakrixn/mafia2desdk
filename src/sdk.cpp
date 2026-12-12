@@ -54,4 +54,9 @@ namespace m2de
     {
         return {};
     }
+
+    CoreSystem Sdk::core() const noexcept
+    {
+        return {};
+    }
 }

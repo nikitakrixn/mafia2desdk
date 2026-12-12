@@ -103,6 +103,17 @@ for (std::size_t index = 0; index < registry.canonical_count(); ++index)
 `lua_registry_probe.dll` dumps the whole registry to
 `%TEMP%\mafia2desdk_lua_registry_probe.log`.
 
+## Core subsystem
+
+`m2de::CoreSystem` calls straight into `ue::sys::core`, resolving the engine
+entry points from their RVAs:
+
+```cpp
+const auto core = sdk.core();
+if (core.initialized())
+    log(core.instance());   // C_Core singleton, 0 before Initialize ran
+```
+
 ## Verifying in-game
 
 The SDK is internal: examples must run inside `Mafia II Definitive Edition.exe`.
