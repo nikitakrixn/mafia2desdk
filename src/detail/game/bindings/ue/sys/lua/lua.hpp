@@ -12,7 +12,10 @@ namespace m2de::detail::game::bindings::ue::sys::lua
         static constexpr std::uintptr_t initialize          = 0x7B06F0; // M2DE_ue_sys_lua_Initialize
         static constexpr std::uintptr_t deinitialize        = 0x7AFFC0; // M2DE_ue_sys_lua_Deinitialize
 
-        static constexpr std::uintptr_t init_lua_enums_map   = 0x7B3840; // M2DE_InitLuaEnumsMap
+        // Sorts the class registry by name, reorders it against the canonical
+        // name list and rewrites every record id to its new position. Runs
+        // once; named after this behaviour, see the database comment.
+        static constexpr std::uintptr_t reindex_class_registry = 0x7B3840; // M2DE_ReindexLuaClassRegistry
 
         // Returns the static vector of registered Lua classes; safe to call
         // at any time, it lazily constructs the vector on first use.
@@ -34,14 +37,14 @@ namespace m2de::detail::game::bindings::ue::sys::lua
             static constexpr std::ptrdiff_t payload      = 0x10; // 0x10 opaque bytes
             static constexpr std::ptrdiff_t flags        = 0x20; // uint32
             // Index of the counterpart record, -1 until linked, rewritten by
-            // init_lua_enums_map after the reorder.
+            // reindex_class_registry after the reorder.
             static constexpr std::ptrdiff_t id           = 0x24; // int
         };
     };
 
     struct globals
     {
-        // One-shot guard of init_lua_enums_map.
+        // One-shot guard of reindex_class_registry.
         static constexpr std::uintptr_t class_map_reindexed = 0x1CBC048; // M2DE_ue_sys_lua_g_classMapReindexed
 
         // Array of 180 const char* class names ending at canonical_names_end.
