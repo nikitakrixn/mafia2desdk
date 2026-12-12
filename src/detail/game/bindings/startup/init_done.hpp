@@ -37,6 +37,15 @@ namespace m2de::detail::game::bindings::startup::init_done
         static constexpr std::uintptr_t run_menu_loop        = 0x1193C0; // M2DE_RunMenuLoop
         static constexpr std::uintptr_t run_single_threaded_game_loop = 0x1195B0; // M2DE_RunSingleThreadedGameLoop
         static constexpr std::uintptr_t set_render_states    = 0x14EFE0; // M2DE_C_InitDone::SetRenderStates
+
+        // Per-row step callbacks read out of M2DE_g_InitModuleTable.
+        static constexpr std::uintptr_t init_game_framework = 0xD9510; // M2DE_C_InitDone::Init_GameFramework
+        static constexpr std::uintptr_t done_game_framework = 0xD9960; // M2DE_C_InitDone::Done_GameFramework
+        static constexpr std::uintptr_t init_engine         = 0xD93E0; // M2DE_C_InitDone::Init_Engine
+        static constexpr std::uintptr_t init_engine_pc      = 0x128940; // M2DE_C_InitDone::Init_Engine_PC
+        static constexpr std::uintptr_t done_engine         = 0xD9470; // M2DE_C_InitDone::Done_Engine
+        static constexpr std::uintptr_t init_script         = 0xD9FC0; // M2DE_C_InitDone::Init_Script
+        static constexpr std::uintptr_t done_script         = 0xDA030; // M2DE_C_InitDone::Done_Script
     };
 
     // The three loop entry points are free functions, not C_InitDone or
