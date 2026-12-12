@@ -135,9 +135,16 @@ namespace m2de::detail::game::bindings::ue::sys::lua
             // Second name the record is cross-linked to; id points at it.
             static constexpr std::ptrdiff_t linked_name  = 0x08; // const char*
             static constexpr std::ptrdiff_t payload      = 0x10; // 0x10 opaque bytes
+            // Raw registration flags, the 4th argument of
+            // LuaRegisterCPPClass. Observed in game on 0x2, 0x4, 0x5, 0x6,
+            // 0x7, 0xA and 0xC; the meaning of the individual bits is not
+            // resolved yet, so it stays a raw word.
             static constexpr std::ptrdiff_t flags        = 0x20; // uint32
             // Index of the counterpart record, -1 until linked, rewritten by
-            // reindex_class_registry after the reorder.
+            // reindex_class_registry after the reorder. Confirmed in game:
+            // every record with a linked_name carries the index of that base
+            // record (C_EntityMessageCarCrash -> 16 = C_EntityMessage), and
+            // every record without one carries -1.
             static constexpr std::ptrdiff_t id           = 0x24; // int
         };
     };

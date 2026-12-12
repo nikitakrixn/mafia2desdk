@@ -39,10 +39,11 @@ Current focus:
 ```text
 include/m2de/               public SDK headers
 src/                        implementation
-src/detail/game/bindings/   per-class offsets, vtable RVAs, slots, and function RVAs
+src/detail/game/bindings/   per-class offsets, vtable RVAs, slots, function RVAs and signatures
 src/detail/memory/          guarded reads and typed RVA/vtable call resolvers
 src/detail/runtime/         module attach and build verification
-examples/                   usage examples and in-process probe
+tools/                      maintenance scripts run inside IDA
+examples/                   usage examples and in-process probes
 ```
 
 ## Public class hierarchy
@@ -131,7 +132,8 @@ The SDK is internal: examples must run inside `Mafia II Definitive Edition.exe`.
    `%TEMP%\mafia2desdk_lua_registry_probe.log`) and emits the same text via
    `OutputDebugString`.
 5. Expected in FreeRide: `estimated entities` around 2400, `valid entities` close
-   to it.
+   to it; `lua_registry_probe` reports `registered classes: 178` against
+   `canonical names: 180`.
 
 ## License
 

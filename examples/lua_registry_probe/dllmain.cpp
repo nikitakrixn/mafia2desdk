@@ -75,11 +75,18 @@ namespace
         m2de::Sdk sdk;
 
         // Wait until the game is attached and the Lua module has registered
-        // its classes.
+        // its classes. The registry fills in module order (the Script row
+        // runs before SDSManagers and the GUI rows), so wait for the count to
+        // reach the canonical name table instead of stopping at the first
+        // non-zero read - otherwise the last two entries are missing.
         for (int attempt = 0; attempt < 240; ++attempt)
         {
-            if (sdk.attach() && sdk.lua_classes().size() > 0)
-                break;
+            if (sdk.attach())
+            {
+                const auto registry = sdk.lua_classes();
+                if (registry.size() == registry.canonical_count() && registry.size() > 0)
+                    break;
+            }
 
             ::Sleep(500);
         }
