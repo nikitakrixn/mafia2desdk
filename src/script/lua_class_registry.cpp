@@ -13,8 +13,8 @@ namespace m2de
         namespace Bindings = detail::game::bindings::ue::sys::lua;
 
         // Registry vector header: +0x00 allocator, +0x08 first, +0x10 last,
-        // +0x18 endcap. The layout was read off M2DE_Lua_RegisterClass, which
-        // computes the record count as (last - first) / 0x28.
+        // +0x18 endcap. The layout was read off M2DE_ue_sys_lua_LuaRegisterCPPClass,
+        // which computes the record count as (last - first) / 0x28.
         struct VectorHeader
         {
             std::uintptr_t allocator;

@@ -19,11 +19,11 @@ namespace m2de::detail::game::bindings::ue::sys::lua
 
         // Returns the static vector of registered Lua classes; safe to call
         // at any time, it lazily constructs the vector on first use.
-        static constexpr std::uintptr_t get_class_registry   = 0x7B1640; // M2DE_ue_sys_lua_GetClassRegistry
+        static constexpr std::uintptr_t get_class_registry   = 0x7B1640; // M2DE_ue_sys_lua_LuaGetClasses
 
         // LuaRegisterCPPClass: appends one class record to the registry.
         // Arguments are (class name, linked name, descriptor, flags, id).
-        static constexpr std::uintptr_t register_class       = 0x7B3020; // M2DE_Lua_RegisterClass
+        static constexpr std::uintptr_t register_class       = 0x7B3020; // M2DE_ue_sys_lua_LuaRegisterCPPClass
 
         // LuaReflectCPPClasses: walks the canonical class-name list and
         // materialises the registry records; returns the record pointer.
@@ -50,8 +50,80 @@ namespace m2de::detail::game::bindings::ue::sys::lua
         static constexpr std::uintptr_t destroy_enum_wrappers = 0x181BE90; // M2DE_ue_sys_lua_DestroyEnumWrappers
     };
 
+    // Opaque engine types referenced by the signatures below. They are only
+    // ever passed around as pointers; no field of them is bound yet.
+    struct C_ClassDescriptor;
+    struct C_MethodDescriptor;
+    struct C_EnumWrapper;
+    struct lua_State;
+
+    // Calling conventions: DE prototypes from the decompiler, cross-checked
+    // against the reference mangled names (given above each alias). The
+    // reference name is what a search in the reference build finds, so the
+    // alias matches it rather than the local binding member name.
+    struct signatures
+    {
+        // __ZN2ue3sys3lua13LuaGetClassesEv
+        // Returns the class-registry vector container.
+        using LuaGetClasses = std::uintptr_t* (*)();
+
+        // __ZN2ue3sys3lua19LuaRegisterCPPClassEPKcS3_PNS1_18C_MethodDescriptorEiP9lua_State
+        using LuaRegisterCPPClass = std::uintptr_t (*)(
+            const char* name,
+            const char* linked_name,
+            const C_MethodDescriptor* descriptor,
+            std::uint32_t flags,
+            lua_State* state);
+
+        // __ZN2ue3sys3lua23LuaRegisterCPPClassDataEPKcPNS1_18C_MethodDescriptorE
+        // Returns the descriptor pointer it stored.
+        using LuaRegisterCPPClassData = std::uintptr_t (*)(
+            const char* name,
+            const C_MethodDescriptor* descriptor);
+
+        // __ZN2ue3sys3lua20LuaReflectCPPClassesEP9lua_StatePNS1_17C_ClassDescriptorEmRiRmS7_RbPbbNS_2os14T_TimerValTypeIxLb0EEE
+        // The four trailing out-parameters are counters owned by the caller;
+        // their meaning is not resolved yet, so they stay positional. DE
+        // shows them as pointers, the reference mangled name as references -
+        // the same ABI.
+        using LuaReflectCPPClasses = std::uintptr_t (*)(
+            lua_State* state,
+            C_ClassDescriptor* descriptor,
+            std::size_t descriptor_count,
+            int* out_1,
+            std::size_t* out_2,
+            std::size_t* out_3,
+            bool* out_4,
+            bool* out_5,
+            bool flag,
+            std::uint64_t timer_value);
+
+        // __ZN2ue3sys3lua26LuaDefineRegisteredClassesEP9lua_StateRiRmS5_RbPbbNS_2os14T_TimerValTypeIxLb0EEE
+        // DE prototype returns char (0/1); the exact meaning of the return
+        // value is unresolved.
+        using LuaDefineRegisteredClasses = std::uint8_t (*)(
+            lua_State* state,
+            int* out_1,
+            std::size_t* out_2,
+            std::size_t* out_3,
+            bool* out_4,
+            bool* out_5,
+            bool flag,
+            std::uint64_t timer_value);
+
+        // __ZN2ue3sys3lua18LuaGetEnumWrappersEv
+        // Returns the static enum-wrapper set container.
+        using LuaGetEnumWrappers = std::uintptr_t* (*)();
+
+        // __ZN2ue3sys3lua23LuaRegisterEnumCreationEPNS1_13C_EnumWrapperE
+        using LuaRegisterEnumCreation = void (*)(const C_EnumWrapper* wrapper);
+
+        // atexit handler registered by LuaGetEnumWrappers.
+        using DestroyEnumWrappers = void (*)();
+    };
+
     // One entry of the class registry vector, read straight off
-    // M2DE_Lua_RegisterClass.
+    // M2DE_ue_sys_lua_LuaRegisterCPPClass.
     struct class_record
     {
         static constexpr std::size_t size = 0x28;
