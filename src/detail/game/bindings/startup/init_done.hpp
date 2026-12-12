@@ -39,6 +39,8 @@ namespace m2de::detail::game::bindings::startup::init_done
         static constexpr std::uintptr_t set_render_states    = 0x14EFE0; // M2DE_C_InitDone::SetRenderStates
 
         // Per-row step callbacks read out of M2DE_g_InitModuleTable.
+        static constexpr std::uintptr_t init_vfs            = 0xD7D60; // M2DE_C_InitDone::Init_VFS
+        static constexpr std::uintptr_t done_vfs            = 0xD8F60; // M2DE_C_InitDone::Done_VFS
         static constexpr std::uintptr_t init_game_framework = 0xD9510; // M2DE_C_InitDone::Init_GameFramework
         static constexpr std::uintptr_t done_game_framework = 0xD9960; // M2DE_C_InitDone::Done_GameFramework
         static constexpr std::uintptr_t init_engine         = 0xD93E0; // M2DE_C_InitDone::Init_Engine
